@@ -3,7 +3,7 @@ import { RoleGate } from "@/components/RoleGate";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 
 // Menu prévu (visuels validés) ; les pages arrivent à l’étape 8.
-const NAV = [{ href: "/ong", label: "Accueil" }];
+const NAV = [{ href: "/ong", label: "Accueil" }, { href: "/ong/paiements", label: "Paiements" }];
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

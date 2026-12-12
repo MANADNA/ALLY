@@ -4,7 +4,7 @@ import { getPublicPaymentByRequest } from "@/lib/encashments/queries";
 
 async function Content({ params }: { params: Promise<{ publicId: string }> }) {
   const { publicId } = await params;
-  return <PaymentPage payment={await getPublicPaymentByRequest(publicId)} />;
+  return <PaymentPage payment={await getPublicPaymentByRequest(publicId)} source="magasin" publicId={publicId} />;
 }
 
 /** Paiement d’un montant saisi en magasin (QR affiché sur l’écran du commerçant). */

@@ -13,6 +13,13 @@ async function Home() {
         <p className="text-sm font-semibold text-brand-600">{pro.kind === "artist" ? "Artiste / créateur" : "Commerçant"}</p>
         <h1 className="text-2xl font-extrabold">Bonjour {pro.public_name}</h1>
       </div>
+      {!(pro.stripe_details_submitted && pro.stripe_transfers_active) && (
+        <Card className="flex flex-col items-start gap-3 border-warning-700/20 bg-warning-50">
+          <p className="font-bold text-warning-700">Activez les paiements pour encaisser</p>
+          <p className="text-sm text-ink-700">Vos clients voient vos liens, mais ne peuvent pas payer tant que votre compte Stripe n’est pas ouvert (5 minutes).</p>
+          <ButtonLink href="/pro/paiements">Activer les paiements</ButtonLink>
+        </Card>
+      )}
       <div className="grid gap-4 sm:grid-cols-3">
         <StatTile value="0" label="Ventes" />
         <StatTile value="0 €" label="Reversés aux associations" />
@@ -23,7 +30,7 @@ async function Home() {
         <p className="text-sm text-ink-500">Une œuvre, une prestation ou un montant saisi en magasin, et l’association que vous soutenez.</p>
         <ButtonLink href="/pro/liens/nouveau">Créer un lien</ButtonLink>
       </Card>
-      <p className="text-xs text-ink-500">Les ventes, reversements et l’impact s’afficheront ici dès que les paiements seront branchés (étapes 4 à 7).</p>
+      <p className="text-xs text-ink-500">Les ventes, reversements et l’impact s’afficheront ici au fil des étapes 5 à 7.</p>
     </>
   );
 }

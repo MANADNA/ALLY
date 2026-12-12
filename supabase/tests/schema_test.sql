@@ -151,4 +151,27 @@ end $$;
 select expect_failure($$ insert into payment_requests (encashment_id, amount_cents)
   select id, 0 from encashments where title = '[EXEMPLE] Prestation' $$, 'encaissement en magasin à 0 €');
 
+-- Étape 4 : tentative de paiement figée
+do $$
+declare v_enc uuid; v_pro uuid; v_org uuid; v_id uuid;
+begin
+  select id, professional_id into v_enc, v_pro from encashments where title = '[EXEMPLE] Prestation';
+  select id into v_org from organizations where status = 'validated' limit 1;
+  insert into checkout_sessions (encashment_id, professional_id, organization_id, price_cents, ngo_share_bps,
+    professional_contribution_cents, free_donation_cents, platform_tip_cents, gross_cents, ngo_total_cents, professional_net_cents)
+  values (v_enc, v_pro, v_org, 4000, 1500, 200, 500, 100, 4600, 1300, 3200) returning id into v_id;
+  update checkout_sessions set status = 'completed', stripe_payment_intent_id = 'pi_test_1' where id = v_id;
+  assert (select status from checkout_sessions where id = v_id) = 'completed', 'le statut d''un paiement peut évoluer';
+end $$;
+select expect_failure($$ update checkout_sessions set gross_cents = gross_cents + 1, price_cents = price_cents + 1 $$,
+  'modification des montants d''un paiement');
+select expect_failure($$ insert into checkout_sessions (encashment_id, professional_id, organization_id, price_cents, ngo_share_bps,
+    gross_cents, ngo_total_cents, professional_net_cents)
+  select encashment_id, professional_id, organization_id, 4000, 0, 4001, 0, 4000 from checkout_sessions limit 1 $$,
+  'paiement dont le total ne correspond pas au détail');
+set role anon;
+select set_config('request.jwt.sub', '', false);
+select expect_failure($$ select count(*) from checkout_sessions $$, 'lecture des paiements par un visiteur');
+reset role;
+
 \echo 'TOUS LES TESTS DU SCHÉMA SONT PASSÉS'
