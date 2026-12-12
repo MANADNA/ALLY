@@ -71,4 +71,16 @@ select expect_failure($$ update audit_log set action = 'x' $$, 'modification du 
 select expect_failure($$ insert into donor_preferences (transaction_id, anonymous, display_name)
   values ('30000000-0000-0000-0000-000000000001', true, 'Marie') $$, 'prénom affiché alors que le donateur est anonyme');
 
+-- Un utilisateur connecté lit ses propres rôles (droits + RLS), et pas ceux des autres
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-000000000002', 'autre@exemple.test');
+set role authenticated;
+select set_config('request.jwt.sub', '00000000-0000-0000-0000-000000000001', false);
+do $$ begin
+  assert (select count(*) from user_roles) = 2, 'l''utilisateur doit voir ses 2 rôles (client + professionnel), et seulement les siens';
+  assert (select count(*) from organizations where is_sample) = 3, 'seules les ONG validées sont visibles';
+end $$;
+select expect_failure($$ insert into transactions (encashment_id) values (null) $$, 'écriture directe d''une transaction par un utilisateur');
+reset role;
+select set_config('request.jwt.sub', '', false);
+
 \echo 'TOUS LES TESTS DU SCHÉMA SONT PASSÉS'
