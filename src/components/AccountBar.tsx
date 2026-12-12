@@ -28,6 +28,7 @@ export function AccountBar() {
       <div className="flex items-center gap-6">
         <Link href="/" aria-label="Accueil"><Logo size="sm" /></Link>
         <Link href="/associations" className="hidden font-semibold text-ink-700 hover:text-brand-600 sm:inline">Associations</Link>
+        <Link href="/pro" className="hidden font-semibold text-ink-700 hover:text-brand-600 sm:inline">Espace pro</Link>
       </div>
       <Suspense fallback={<span className="text-ink-300">…</span>}>
         <AccountStatus />

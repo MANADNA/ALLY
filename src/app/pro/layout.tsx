@@ -2,8 +2,12 @@ import { Suspense } from "react";
 import { RoleGate } from "@/components/RoleGate";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 
-// Menu prévu (visuels validés) ; les pages arrivent à l’étape 7.
-const NAV = [{ href: "/pro", label: "Accueil" }];
+// Menu des visuels validés : Accueil, Ventes, Liens de paiement, Mon engagement, Impact, Paramètres.
+// Ventes, Mon engagement et Impact arrivent avec les paiements (étapes 5 à 7).
+const NAV = [
+  { href: "/pro", label: "Accueil" },
+  { href: "/pro/liens", label: "Liens de paiement" },
+];
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
