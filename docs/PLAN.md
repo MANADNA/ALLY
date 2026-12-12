@@ -7,8 +7,8 @@ Les services à souscrire sont signalés par 💳.
 |---|-------|---------|----------------------|
 | 0 | **Logique de répartition** ✅ | Calcul en centimes entiers, tests unitaires | Aucun |
 | 1 | **Socle** ✅ en ligne | Projet Next.js/TypeScript, base PostgreSQL, modèle de données complet, authentification, rôles (pro, client, ONG, admin), journal d'audit | 💳 GitHub (gratuit), 💳 Supabase (gratuit au début), 💳 Vercel (gratuit au début) |
-| 2 | **Bibliothèque d'ONG et validation** 🔶 PR ouverte | Fiches ONG, rubriques, statut fiscal, états (demande → vérification → validée → suspendue → retirée), label, file de validation admin, données d'exemple marquées | — |
-| 3 | **Encaissements et liens** | Produits/œuvres et encaissements libres, réglages de reversement, page publique, lien de paiement, QR code (affiche et carte) | — |
+| 2 | **Bibliothèque d'ONG et validation** ✅ en ligne (PR 6) | Fiches ONG, rubriques, statut fiscal, états (demande → vérification → validée → suspendue → retirée), label, file de validation admin, données d'exemple marquées | — |
+| 3 | **Encaissements et liens** 🔶 PR ouverte | Produits/œuvres et encaissements libres, réglages de reversement, page publique, lien de paiement, QR code (affiche et carte) | — |
 | 4 | **Paiement Stripe (mode test)** | Inscription Stripe Connect des pros et ONG, Checkout, choix de l'ONG, don libre, Apple/Google Pay | 💳 Compte Stripe (gratuit, mode test uniquement) |
 | 5 | **Répartition branchée sur Stripe** | Webhook signé, transaction figée avec sa décomposition, virements idempotents, remboursements, tests d'intégration et de non-régression | — |
 | 6 | **Reçus et transparence** | Reçu client par email, fil public anonymisé avec délai, masquage admin, totaux | 💳 Resend (gratuit jusqu'à 3 000 emails/mois), 💳 nom de domaine (~10–15 €/an) |

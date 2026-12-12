@@ -33,6 +33,15 @@ Format : date — décision — statut. Les plus récentes en haut.
 - Nom de l'application dans `src/config/app.ts` (`APP_NAME`), modifiable par variable d'environnement.
 - Les points ouverts sont des **réglages** (`src/lib/split/config.ts`), pas du code en dur : chaque option est déjà testée.
 
+## Étape 3 — encaissements et liens (12 déc. 2026)
+- Chaque encaissement reçoit automatiquement un lien de paiement public (identifiant court aléatoire, impossible à deviner).
+- Produit ou œuvre : prix fixe, un QR code imprimable (affiche A5 ou carte 85×55 mm).
+- Encaissement libre en magasin : le **commerçant** saisit le montant, un QR code temporaire s'affiche sur son écran (valable 30 minutes). Le client ne choisit jamais le prix.
+- Le client peut choisir l'ONG parmi celles proposées par le vendeur (5 au maximum), ajouter un don rapide (+1/+2/+3 € en magasin, +5/+10/+20 € en ligne) et soutenir la plateforme en option, jamais présélectionné.
+- La page de paiement n'affiche qu'un aperçu : au paiement (étape 4), le serveur recalcule tout à partir de la base.
+- Chaque changement de part ONG ou de contribution d'un encaissement est inscrit au journal d'audit.
+- Le nom de marque reste une constante (`APP_NAME`) : il changera sans toucher au code (choix en cours : Soutyen, Lyann Pay, Kenbe Pay…).
+
 ## Points encore ouverts
 - Encore ouverts, sans urgence : Tap to Pay (SumUp ou Stripe), cadre juridique des reçus fiscaux et reversements.
 

@@ -130,4 +130,25 @@ select expect_failure($$ select review_organization(gen_random_uuid(), gen_rando
   'appel direct de la fonction de validation par un utilisateur');
 reset role;
 
+-- Étape 3 : professionnel, lien automatique, audit du pourcentage, encaissement en magasin
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-000000000003', 'coiffeuse@exemple.test');
+select become_professional('00000000-0000-0000-0000-000000000003', 'merchant', '[EXEMPLE] Salon Coiffure', '', '');
+do $$
+declare v_pro uuid; v_enc uuid; v_link text;
+begin
+  assert exists (select 1 from user_roles where user_id = '00000000-0000-0000-0000-000000000003' and role = 'professional');
+  select id into v_pro from professional_profiles where user_id = '00000000-0000-0000-0000-000000000003';
+  insert into encashments (professional_id, kind, title, ngo_share_bps, contribution_cents)
+    values (v_pro, 'free_amount', '[EXEMPLE] Prestation', 1000, 200) returning id into v_enc;
+  select public_id into v_link from payment_links where encashment_id = v_enc;
+  assert v_link is not null, 'un lien de paiement est créé automatiquement';
+  assert v_link !~ '[+/=]', 'l''identifiant public ne contient pas de caractère gênant';
+  update encashments set ngo_share_bps = 1500 where id = v_enc;
+  assert exists (select 1 from audit_log where action = 'encashment.share_changed' and entity_id = v_enc::text
+                 and (after->>'ngo_share_bps')::int = 1500), 'changement de pourcentage tracé';
+  insert into payment_requests (encashment_id, amount_cents) values (v_enc, 4000);
+end $$;
+select expect_failure($$ insert into payment_requests (encashment_id, amount_cents)
+  select id, 0 from encashments where title = '[EXEMPLE] Prestation' $$, 'encaissement en magasin à 0 €');
+
 \echo 'TOUS LES TESTS DU SCHÉMA SONT PASSÉS'
