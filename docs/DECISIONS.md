@@ -14,6 +14,11 @@ Format : date — décision — statut. Les plus récentes en haut.
 - **Remboursement : l'ONG conserve sa part.** Le professionnel rembourse seul la part ONG au client (logique de remboursement à coder à l'étape 5).
 
 ## Décisions techniques (12 déc. 2026)
+- Étape 1 : Next.js 16 (TypeScript, Tailwind), Supabase (PostgreSQL + authentification), Vitest.
+- Connexion sans mot de passe par lien envoyé par email (moins de risques qu'un mot de passe, limitation des envois gérée par Supabase).
+- Rôles stockés en base (`user_roles`) : professionnel, client, membre d'ONG, administrateur. L'administrateur accède à tous les espaces.
+- Sécurité : RLS activée sur toutes les tables ; les écritures d'argent (transactions, versements, audit) passent uniquement par le serveur.
+- Garde-fous dans la base : une transaction déséquilibrée d'un centime est refusée, ses montants ne peuvent plus être modifiés, un même bénéficiaire ne peut être versé deux fois, le journal d'audit est en ajout seulement.
 - Montants stockés en **centimes entiers**, pourcentages en **points de base** entiers (3000 = 30 %). Aucun float.
 - Arrondi au demi supérieur sur la commission et la part ONG ; le professionnel reçoit le reste, la somme tombe juste au centime.
 - La décomposition complète est calculée une fois et stockée dans la transaction, avec copie des taux appliqués.
