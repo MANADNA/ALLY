@@ -2,7 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
 import { hasRole, isRole, type Role } from "./roles";
 
 export interface SessionUser {
@@ -19,9 +19,25 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   const { data, error } = await supabase.auth.getClaims();
   if (error || !data?.claims?.sub) return null;
   const userId = data.claims.sub;
-  const { data: rows } = await supabase.from("user_roles").select("role").eq("user_id", userId);
-  const roles = (rows ?? []).map((r) => r.role).filter(isRole);
+  const roles = await loadRoles(userId);
   return { id: userId, email: typeof data.claims.email === "string" ? data.claims.email : null, roles };
+}
+
+/**
+ * Rôles lus côté serveur avec la clé de service, pour l'identifiant VÉRIFIÉ ci-dessus.
+ * Ne dépend pas des droits du rôle « authenticated » : un réglage de la base ne peut
+ * pas, à lui seul, bloquer un administrateur. Une erreur est journalisée, jamais masquée.
+ */
+async function loadRoles(userId: string): Promise<Role[]> {
+  const { data: rows, error } = await createSupabaseAdminClient()
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userId);
+  if (error) {
+    console.error("[auth] Lecture des rôles impossible :", error.code, error.message);
+    return [];
+  }
+  return (rows ?? []).map((r) => r.role).filter(isRole);
 }
 
 /** À appeler en tête de chaque espace protégé : redirige si l'accès n'est pas permis. */
