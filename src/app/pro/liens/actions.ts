@@ -48,7 +48,7 @@ export async function createEncashment(_prev: FormState, form: FormData): Promis
     .single();
   if (error || !data) {
     console.error("[encaissement]", error?.code, error?.message);
-    return { status: "error", message: "L’encaissement n’a pas pu être créé." };
+    return { status: "error", message: `L’encaissement n’a pas pu être créé (erreur technique ${error?.code ?? "inconnue"}). Réessayez ou signalez ce code.` };
   }
   if (d.suggestedOrganizationIds.length) {
     await db().from("encashment_suggested_organizations").insert(

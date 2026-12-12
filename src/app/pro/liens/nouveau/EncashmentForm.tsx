@@ -108,7 +108,7 @@ export function EncashmentForm({ organizations, proKind, defaults }: {
       </form>
       <Card className="h-fit lg:sticky lg:top-6">
         <p className="mb-3 text-sm font-bold">Aperçu de la répartition{kind === "free_amount" && " (exemple : vente de 40 €)"}</p>
-        {preview ? <SplitSummary split={preview} organizationName={orgName} /> :
+        {preview ? <SplitSummary split={preview} organizationName={orgName} showSellerNet /> :
           <p className="text-sm text-ink-500">Indiquez un prix et un pourcentage valides pour voir la répartition.</p>}
       </Card>
     </div>
