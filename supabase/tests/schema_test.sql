@@ -1,0 +1,74 @@
+-- Tests des garde-fous du schéma. Lancer avec : npm run test:db
+-- Chaque bloc doit réussir ; un garde-fou qui ne bloque pas fait échouer le test.
+\set ON_ERROR_STOP 1
+
+-- Inscription : profil + rôle client créés automatiquement
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-000000000001', 'pro@exemple.test');
+do $$ begin
+  assert (select count(*) from user_roles where user_id = '00000000-0000-0000-0000-000000000001' and role = 'customer') = 1,
+    'le rôle client doit être créé à l''inscription';
+end $$;
+
+insert into user_roles values ('00000000-0000-0000-0000-000000000001', 'professional');
+insert into professional_profiles (id, user_id, kind, public_name)
+  values ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'artist', '[EXEMPLE] Artiste');
+insert into encashments (id, professional_id, kind, title, price_cents, ngo_share_bps)
+  values ('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'product', '[EXEMPLE] Œuvre', 15000, 3000);
+
+-- Transaction équilibrée (exemple 1 sans commission, 3 € de contribution, 2,60 € de frais)
+insert into transactions (id, encashment_id, professional_id, organization_id, gross_cents, price_cents,
+  commission_bps, commission_cents, ngo_share_bps, ngo_share_cents, free_donation_cents, ngo_total_cents,
+  platform_tip_cents, stripe_fee_cents, professional_net_cents, platform_net_cents, contribution_mode, stripe_fee_bearer)
+select '30000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001',
+  id, 15800, 15000, 0, 0, 3000, 4500, 500, 5000, 300, 260, 10500, 40, 'deducted_from_professional', 'platform'
+from organizations where slug = 'exemple-sante';
+
+create function expect_failure(sql text, label text) returns void language plpgsql as $$
+begin
+  begin
+    execute sql;
+  exception when others then
+    raise notice 'OK (bloqué) : %', label;
+    return;
+  end;
+  raise exception 'ÉCHEC : % aurait dû être bloqué', label;
+end $$;
+
+select expect_failure($$
+  insert into transactions (encashment_id, professional_id, organization_id, gross_cents, price_cents,
+    commission_bps, commission_cents, ngo_share_bps, ngo_share_cents, ngo_total_cents,
+    professional_net_cents, platform_net_cents, contribution_mode, stripe_fee_bearer)
+  select '20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', id,
+    15000, 15000, 0, 0, 3000, 4500, 4500, 10501, 0, 'deducted_from_professional', 'platform'
+  from organizations where slug = 'exemple-sante' $$, 'transaction déséquilibrée d''un centime');
+
+select expect_failure($$ update transactions set professional_net_cents = 1 where id = '30000000-0000-0000-0000-000000000001' $$,
+  'modification d''un montant figé');
+update transactions set status = 'succeeded', succeeded_at = now() where id = '30000000-0000-0000-0000-000000000001';
+
+select expect_failure($$ insert into encashments (professional_id, kind, title, price_cents, ngo_share_bps)
+  values ('10000000-0000-0000-0000-000000000001', 'product', 'x', 1000, 10001) $$, 'part ONG supérieure à 100 %');
+select expect_failure($$ insert into encashments (professional_id, kind, title, price_cents, ngo_share_bps)
+  values ('10000000-0000-0000-0000-000000000001', 'free_amount', 'x', 1000, 1000) $$, 'encaissement libre avec un prix fixe');
+
+-- Versements : la même clé ou le même bénéficiaire ne peut pas être payé deux fois
+insert into payouts (transaction_id, recipient_type, professional_id, amount_cents, idempotency_key)
+  values ('30000000-0000-0000-0000-000000000001', 'professional', '10000000-0000-0000-0000-000000000001', 10500, 'tx_30000000_pro');
+select expect_failure($$ insert into payouts (transaction_id, recipient_type, professional_id, amount_cents, idempotency_key)
+  values ('30000000-0000-0000-0000-000000000001', 'professional', '10000000-0000-0000-0000-000000000001', 10500, 'tx_30000000_pro_bis') $$,
+  'deuxième versement au même bénéficiaire');
+
+-- ONG : pas d'« habilitée » sans justificatif
+select expect_failure($$ insert into organizations (name, slug, tax_receipt_status) values ('x', 'x', 'eligible') $$,
+  'ONG habilitée sans justificatif');
+
+-- Journal d'audit : ajout seulement
+insert into audit_log (actor_id, action, entity_type, entity_id) values (null, 'test.insert', 'test', '1');
+select expect_failure($$ delete from audit_log $$, 'suppression dans le journal d''audit');
+select expect_failure($$ update audit_log set action = 'x' $$, 'modification du journal d''audit');
+
+-- Donateur : un prénom n'est possible que si le donateur choisit d'être visible
+select expect_failure($$ insert into donor_preferences (transaction_id, anonymous, display_name)
+  values ('30000000-0000-0000-0000-000000000001', true, 'Marie') $$, 'prénom affiché alors que le donateur est anonyme');
+
+\echo 'TOUS LES TESTS DU SCHÉMA SONT PASSÉS'

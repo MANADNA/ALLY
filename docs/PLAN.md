@@ -5,8 +5,8 @@ Les services à souscrire sont signalés par 💳.
 
 | # | Étape | Contenu | Services nécessaires |
 |---|-------|---------|----------------------|
-| 0 | **Logique de répartition** ✅ | Calcul en centimes entiers, tests unitaires (ce rapport) | Aucun |
-| 1 | **Socle** | Projet Next.js/TypeScript, base PostgreSQL, modèle de données complet, authentification, rôles (pro, client, ONG, admin), journal d'audit | 💳 GitHub (gratuit), 💳 Supabase (gratuit au début), 💳 Vercel (gratuit au début) |
+| 0 | **Logique de répartition** ✅ | Calcul en centimes entiers, tests unitaires | Aucun |
+| 1 | **Socle** 🔶 code prêt, à brancher sur Supabase | Projet Next.js/TypeScript, base PostgreSQL, modèle de données complet, authentification, rôles (pro, client, ONG, admin), journal d'audit | 💳 GitHub (gratuit), 💳 Supabase (gratuit au début), 💳 Vercel (gratuit au début) |
 | 2 | **Bibliothèque d'ONG et validation** | Fiches ONG, rubriques, statut fiscal, états (demande → vérification → validée → suspendue → retirée), label, file de validation admin, données d'exemple marquées | — |
 | 3 | **Encaissements et liens** | Produits/œuvres et encaissements libres, réglages de reversement, page publique, lien de paiement, QR code (affiche et carte) | — |
 | 4 | **Paiement Stripe (mode test)** | Inscription Stripe Connect des pros et ONG, Checkout, choix de l'ONG, don libre, Apple/Google Pay | 💳 Compte Stripe (gratuit, mode test uniquement) |
