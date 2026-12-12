@@ -1,6 +1,7 @@
 "use server";
 import { headers } from "next/headers";
 import { z } from "zod";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type LoginState = { status: "idle" | "sent" | "error"; message?: string };
@@ -11,12 +12,26 @@ const emailSchema = z.email();
 export async function sendMagicLink(_prev: LoginState, formData: FormData): Promise<LoginState> {
   const parsed = emailSchema.safeParse(formData.get("email"));
   if (!parsed.success) return { status: "error", message: "Adresse email invalide." };
-  const origin = (await headers()).get("origin") ?? "";
-  const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.signInWithOtp({
-    email: parsed.data,
-    options: { emailRedirectTo: `${origin}/auth/callback` },
-  });
-  if (error) return { status: "error", message: "Envoi impossible pour le moment. Réessayez dans quelques minutes." };
-  return { status: "sent" };
+  if (!isSupabaseConfigured()) {
+    return { status: "error", message: "La connexion n’est pas encore configurée sur ce site (voir /api/sante)." };
+  }
+  try {
+    const origin = (await headers()).get("origin") ?? "";
+    const supabase = await createSupabaseServerClient();
+    const { error } = await supabase.auth.signInWithOtp({
+      email: parsed.data,
+      options: { emailRedirectTo: `${origin}/auth/callback` },
+    });
+    if (error) {
+      console.error("[connexion] Supabase a refusé l'envoi :", error.status, error.code, error.message);
+      if (error.status === 429) {
+        return { status: "error", message: "Trop de demandes. Patientez quelques minutes avant de réessayer." };
+      }
+      return { status: "error", message: `Envoi impossible (${error.code ?? error.status ?? "erreur inconnue"}).` };
+    }
+    return { status: "sent" };
+  } catch (e) {
+    console.error("[connexion] Erreur inattendue :", e);
+    return { status: "error", message: "Erreur du serveur. Les détails sont dans les journaux Vercel (Logs)." };
+  }
 }
