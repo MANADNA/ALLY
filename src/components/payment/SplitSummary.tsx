@@ -1,9 +1,9 @@
-import { formatCents } from "@/lib/money/parse";
+import { formatBps, formatCents } from "@/lib/money/parse";
 import type { SplitBreakdown } from "@/lib/split";
 
 /** Récapitulatif de répartition, façon ticket (visuels validés). Affichage seulement. */
-export function SplitSummary({ split, priceLabel = "Prix", organizationName }: {
-  split: SplitBreakdown; priceLabel?: string; organizationName?: string;
+export function SplitSummary({ split, priceLabel = "Prix", organizationName, showSellerNet = false }: {
+  split: SplitBreakdown; priceLabel?: string; organizationName?: string; showSellerNet?: boolean;
 }) {
   const rows: [string, number][] = [[priceLabel, split.priceCents]];
   if (split.freeDonationCents) rows.push(["Don à l’association", split.freeDonationCents]);
@@ -23,11 +23,16 @@ export function SplitSummary({ split, priceLabel = "Prix", organizationName }: {
           <span>♥ Reversé à {organizationName ?? "l’association"}</span><span>{formatCents(split.ngoTotalCents)}</span>
         </div>
         <ul className="mt-1 text-xs text-ink-500">
-          {split.ngoShareCents > 0 && <li>Part du vendeur sur le prix : {formatCents(split.ngoShareCents)}</li>}
-          {split.professionalContributionCents > 0 && <li>Contribution du vendeur : {formatCents(split.professionalContributionCents)}</li>}
+          {split.ngoShareCents > 0 && <li>{formatBps(split.ngoShareBps)} du prix de vente : {formatCents(split.ngoShareCents)}</li>}
+          {split.professionalContributionCents > 0 && <li>Contribution fixe du vendeur : {formatCents(split.professionalContributionCents)}</li>}
           {split.freeDonationCents > 0 && <li>Votre don : {formatCents(split.freeDonationCents)}</li>}
         </ul>
       </div>
+      {showSellerNet && (
+        <div className="flex justify-between rounded-xl border border-brand-100 px-3 py-2.5 font-bold">
+          <span>Vous recevez</span><span>{formatCents(split.professionalNetCents)}</span>
+        </div>
+      )}
     </div>
   );
 }

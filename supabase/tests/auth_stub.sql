@@ -10,3 +10,8 @@ do $$ begin
 end $$;
 grant usage on schema auth to anon, authenticated, service_role;
 grant execute on function auth.uid() to anon, authenticated, service_role;
+-- Comme sur Supabase : pgcrypto vit dans le schéma « extensions » (visible dans l'éditeur SQL, pas dans
+-- les fonctions qui fixent search_path = public).
+create schema if not exists extensions;
+create extension if not exists pgcrypto schema extensions;
+grant usage on schema extensions to anon, authenticated, service_role;

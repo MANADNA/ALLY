@@ -40,6 +40,7 @@ Format : date — décision — statut. Les plus récentes en haut.
 - Le client peut choisir l'ONG parmi celles proposées par le vendeur (5 au maximum), ajouter un don rapide (+1/+2/+3 € en magasin, +5/+10/+20 € en ligne) et soutenir la plateforme en option, jamais présélectionné.
 - La page de paiement n'affiche qu'un aperçu : au paiement (étape 4), le serveur recalcule tout à partir de la base.
 - Chaque changement de part ONG ou de contribution d'un encaissement est inscrit au journal d'audit.
+- Correctif : sur Supabase, pgcrypto est dans le schéma « extensions ». Les fonctions SQL qui en ont besoin fixent `search_path = public, extensions` ; les tests de schéma reproduisent cette configuration.
 - Le nom de marque reste une constante (`APP_NAME`) : il changera sans toucher au code (choix en cours : Soutyen, Lyann Pay, Kenbe Pay…).
 
 ## Points encore ouverts
