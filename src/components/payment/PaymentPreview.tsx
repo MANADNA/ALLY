@@ -1,5 +1,6 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useActionState, useMemo, useState } from "react";
+import { startCheckout } from "@/app/payer/actions";
 import { Card } from "@/components/ui/Card";
 import type { PublicPayment } from "@/lib/encashments/queries";
 import { formatBps, formatCents, parseEurosToCents } from "@/lib/money/parse";
@@ -13,7 +14,11 @@ const TIP_PRESETS = [0, 100, 200];
  * Ceci est un APERÇU : au paiement (étape 4), le serveur recalculera tout à partir des données en base ;
  * le navigateur ne fixe jamais le prix ni la part de l’ONG.
  */
-export function PaymentPreview({ payment, presets, appName }: { payment: PublicPayment; presets: number[]; appName: string }) {
+export function PaymentPreview({ payment, presets, appName, source, publicId }: {
+  payment: PublicPayment; presets: number[]; appName: string; source: "lien" | "magasin"; publicId: string;
+}) {
+  const [state, formAction, pending] = useActionState(startCheckout, null);
+  const [email, setEmail] = useState("");
   const e = payment.encashment;
   const priceCents = payment.requestAmountCents ?? e.price_cents ?? 0;
   const [orgId, setOrgId] = useState(payment.defaultOrganization?.id ?? payment.organizations[0]?.id);
@@ -95,13 +100,28 @@ export function PaymentPreview({ payment, presets, appName }: { payment: PublicP
 
       <Card className="flex flex-col gap-4">
         {split ? <SplitSummary split={split} organizationName={org?.name} /> : <p className="text-sm text-danger-700">Montant invalide.</p>}
-        <button type="button" disabled
-          className="rounded-xl bg-brand-600 px-4 py-3.5 text-base font-bold text-white opacity-60">
-          Payer {split ? formatCents(split.grossCents) : ""}
-        </button>
-        <p className="text-center text-xs text-ink-500">
-          🔒 Le paiement par carte, Apple Pay et Google Pay arrive à la prochaine étape (mode test Stripe).
-        </p>
+        <form action={formAction} className="flex flex-col gap-3">
+          <input type="hidden" name="source" value={source} />
+          <input type="hidden" name="publicId" value={publicId} />
+          <input type="hidden" name="organizationId" value={org?.id ?? ""} />
+          <input type="hidden" name="freeDonationCents" value={freeDonationCents} />
+          <input type="hidden" name="platformTipCents" value={tip} />
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="font-semibold">E-mail (facultatif)</span>
+            <input type="email" name="donorEmail" value={email} onChange={(ev) => setEmail(ev.target.value)} placeholder="Pour recevoir votre reçu"
+              className="rounded-xl border border-brand-100 px-3 py-2.5 outline-none focus:border-brand-400" />
+          </label>
+          <button type="submit" disabled={!split || !payment.paymentsOpen || pending}
+            className="rounded-xl bg-brand-600 px-4 py-3.5 text-base font-bold text-white transition hover:bg-brand-700 disabled:opacity-60">
+            {pending ? "Redirection vers le paiement…" : `Payer ${split ? formatCents(split.grossCents) : ""}`}
+          </button>
+          {state?.message && <p role="alert" className="text-center text-sm text-danger-700">{state.message}</p>}
+          <p className="text-center text-xs text-ink-500">
+            {payment.paymentsOpen
+              ? "🔒 Paiement sécurisé par Stripe : carte, Apple Pay, Google Pay. Mode test : aucun argent réel."
+              : "Ce vendeur n’a pas encore activé les paiements."}
+          </p>
+        </form>
       </Card>
     </div>
   );

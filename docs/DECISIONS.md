@@ -43,6 +43,15 @@ Format : date — décision — statut. Les plus récentes en haut.
 - Correctif : sur Supabase, pgcrypto est dans le schéma « extensions ». Les fonctions SQL qui en ont besoin fixent `search_path = public, extensions` ; les tests de schéma reproduisent cette configuration.
 - Le nom de marque reste une constante (`APP_NAME`) : il changera sans toucher au code (choix en cours : Soutyen, Lyann Pay, Kenbe Pay…).
 
+## Étape 4 — paiement Stripe en mode test (12 déc. 2026)
+- Pros et ONG ouvrent un compte Stripe **Express « bénéficiaire »** (accord de service *recipient*) : ils reçoivent des virements de la plateforme mais n'encaissent pas eux-mêmes les cartes. Inscription hébergée par Stripe, la plateforme ne voit jamais l'IBAN ni la pièce d'identité.
+- Le client paie sur la page **Stripe Checkout** (carte, Apple Pay, Google Pay selon les moyens activés dans Stripe).
+- Le navigateur n'envoie que les choix du client (ONG, don, contribution facultative). Le serveur relit l'encaissement, recalcule la répartition et la **fige** dans `checkout_sessions` avant d'ouvrir la page Stripe. Don libre plafonné à 10 000 €, contribution à 100 €.
+- Un vendeur dont l'inscription Stripe n'est pas terminée ne peut pas encaisser (bouton Payer désactivé).
+- La transaction définitive (avec les frais Stripe réels) et les virements au pro et à l'ONG partiront du **webhook signé**, à l'étape 5. Chaque paiement porte un `transfer_group` pour les relier.
+- Garde-fou : une clé Stripe réelle (`sk_live_`) est refusée tant que `STRIPE_ALLOW_LIVE` n'est pas à « oui ». `/api/sante` indique le type de clé, jamais sa valeur.
+- Point à trancher à l'étape 5 : si l'ONG n'a pas encore terminé son inscription Stripe, sa part attend sur le compte de la plateforme jusqu'à son inscription (exception temporaire au « pas de compte tampon »).
+
 ## Points encore ouverts
 - Encore ouverts, sans urgence : Tap to Pay (SumUp ou Stripe), cadre juridique des reçus fiscaux et reversements.
 

@@ -17,6 +17,10 @@ export interface ProfessionalProfile {
   default_ngo_share_bps: number;
   default_contribution_cents: number;
   cause_message: string | null;
+  stripe_account_id: string | null;
+  stripe_details_submitted: boolean;
+  stripe_payouts_enabled: boolean;
+  stripe_transfers_active: boolean;
 }
 
 export interface EncashmentRow {
@@ -116,9 +120,19 @@ export interface PublicPayment {
   /** Montant fixé par le professionnel en magasin (encaissement libre). */
   requestAmountCents: number | null;
   requestExpiresAt: string | null;
+  /** Le vendeur a terminé son inscription Stripe : le paiement est possible. */
+  paymentsOpen: boolean;
 }
 
-async function buildPublicPayment(encashmentId: string, linkId: string, request: { amount: number; expires: string } | null) {
+/** Données internes nécessaires au paiement, jamais envoyées au navigateur. */
+export interface CheckoutTarget {
+  payment: PublicPayment;
+  encashmentId: string;
+  professionalId: string;
+  paymentRequestId: string | null;
+}
+
+async function buildPublicPayment(encashmentId: string, linkId: string, request: { id: string; amount: number; expires: string } | null): Promise<CheckoutTarget | null> {
   const { data: enc } = await db()
     .from("encashments")
     .select("id, kind, title, description, price_cents, ngo_share_bps, contribution_cents, cause, message, " +
@@ -128,7 +142,9 @@ async function buildPublicPayment(encashmentId: string, linkId: string, request:
     .maybeSingle();
   const e = enc as unknown as (EncashmentRow & { professional_id: string }) | null;
   if (!e || e.status !== "active") return null;
-  const { data: pro } = await db().from("professional_profiles").select("public_name, kind").eq("id", e.professional_id).single();
+  const { data: pro } = await db().from("professional_profiles")
+    .select("public_name, kind, stripe_account_id, stripe_details_submitted, stripe_transfers_active").eq("id", e.professional_id).single();
+  if (!pro) return null;
   const orgIds = [e.default_organization_id, ...e.suggestions.sort((a, b) => a.position - b.position).map((s) => s.organization_id)]
     .filter((x): x is string => Boolean(x));
   const { data: orgs } = orgIds.length
@@ -137,29 +153,39 @@ async function buildPublicPayment(encashmentId: string, linkId: string, request:
   const byId = new Map((orgs ?? []).map((o) => [o.id, o as OrgOption]));
   const ordered = [...new Set(orgIds)].map((id) => byId.get(id)).filter((o): o is OrgOption => Boolean(o));
   if (ordered.length === 0) return null; // aucune ONG validée : paiement impossible
-  return {
+  const payment: PublicPayment = {
     linkId,
-    encashment: e,
-    professional: pro as { public_name: string; kind: "artist" | "merchant" },
+    encashment: {
+      id: e.id, kind: e.kind, title: e.title, description: e.description, price_cents: e.price_cents,
+      ngo_share_bps: e.ngo_share_bps, contribution_cents: e.contribution_cents, cause: e.cause, message: e.message,
+      allow_customer_choice: e.allow_customer_choice,
+    },
+    professional: { public_name: pro.public_name, kind: pro.kind as "artist" | "merchant" },
     defaultOrganization: byId.get(e.default_organization_id ?? "") ?? ordered[0],
     organizations: e.allow_customer_choice ? ordered : [byId.get(e.default_organization_id ?? "") ?? ordered[0]],
     requestAmountCents: request?.amount ?? null,
     requestExpiresAt: request?.expires ?? null,
-  } satisfies PublicPayment;
+    paymentsOpen: Boolean(pro.stripe_account_id && pro.stripe_details_submitted && pro.stripe_transfers_active),
+  };
+  return { payment, encashmentId: e.id, professionalId: e.professional_id, paymentRequestId: request?.id ?? null };
 }
 
-export async function getPublicPaymentByLink(publicId: string): Promise<PublicPayment | null> {
+export async function getCheckoutTargetByLink(publicId: string): Promise<CheckoutTarget | null> {
   await connection();
   if (!/^[A-Za-z0-9_-]{6,40}$/.test(publicId)) return null;
   const { data: link } = await db().from("payment_links").select("id, encashment_id, active").eq("public_id", publicId).maybeSingle();
   if (!link?.active) return null;
   const p = await buildPublicPayment(link.encashment_id, link.id, null);
   // Un lien d'encaissement libre n'a pas de prix : il faut passer par un montant saisi en magasin.
-  if (!p || p.encashment.kind !== "product") return null;
+  if (!p || p.payment.encashment.kind !== "product") return null;
   return p;
 }
 
-export async function getPublicPaymentByRequest(publicId: string): Promise<PublicPayment | null> {
+export async function getPublicPaymentByLink(publicId: string): Promise<PublicPayment | null> {
+  return (await getCheckoutTargetByLink(publicId))?.payment ?? null;
+}
+
+export async function getCheckoutTargetByRequest(publicId: string): Promise<CheckoutTarget | null> {
   await connection();
   if (!/^[A-Za-z0-9_-]{6,40}$/.test(publicId)) return null;
   const { data: r } = await db()
@@ -168,7 +194,11 @@ export async function getPublicPaymentByRequest(publicId: string): Promise<Publi
     .eq("public_id", publicId)
     .maybeSingle();
   if (!r || r.status !== "open" || new Date(r.expires_at).getTime() < Date.now()) return null;
-  return buildPublicPayment(r.encashment_id, r.id, { amount: r.amount_cents, expires: r.expires_at });
+  return buildPublicPayment(r.encashment_id, r.id, { id: r.id, amount: r.amount_cents, expires: r.expires_at });
+}
+
+export async function getPublicPaymentByRequest(publicId: string): Promise<PublicPayment | null> {
+  return (await getCheckoutTargetByRequest(publicId))?.payment ?? null;
 }
 
 export async function getMyPaymentRequest(proId: string, id: string) {

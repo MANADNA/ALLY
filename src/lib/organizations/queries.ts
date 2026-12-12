@@ -131,3 +131,24 @@ export async function listOrganizationHistory(id: string): Promise<AuditEntryRow
     .limit(50);
   return (data ?? []) as AuditEntryRow[];
 }
+
+export interface MyOrganization {
+  id: string;
+  name: string;
+  status: OrganizationStatus;
+  stripe_account_id: string | null;
+  stripe_details_submitted: boolean;
+  stripe_payouts_enabled: boolean;
+  stripe_transfers_active: boolean;
+}
+
+/** Association dont l'utilisateur est membre (la première, en V1 un membre gère une seule ONG). */
+export async function getMyOrganization(userId: string): Promise<MyOrganization | null> {
+  const { data } = await createSupabaseAdminClient()
+    .from("organization_members")
+    .select("organization:organizations!inner(id, name, status, stripe_account_id, stripe_details_submitted, stripe_payouts_enabled, stripe_transfers_active)")
+    .eq("user_id", userId)
+    .limit(1)
+    .maybeSingle();
+  return ((data as unknown as { organization: MyOrganization } | null)?.organization) ?? null;
+}

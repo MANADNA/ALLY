@@ -4,7 +4,7 @@ import { getPublicPaymentByLink } from "@/lib/encashments/queries";
 
 async function Content({ params }: { params: Promise<{ publicId: string }> }) {
   const { publicId } = await params;
-  return <PaymentPage payment={await getPublicPaymentByLink(publicId)} />;
+  return <PaymentPage payment={await getPublicPaymentByLink(publicId)} source="lien" publicId={publicId} />;
 }
 
 export default function PayPage({ params }: { params: Promise<{ publicId: string }> }) {

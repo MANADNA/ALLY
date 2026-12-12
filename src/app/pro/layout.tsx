@@ -7,6 +7,7 @@ import { DashboardShell } from "@/components/layout/DashboardShell";
 const NAV = [
   { href: "/pro", label: "Accueil" },
   { href: "/pro/liens", label: "Liens de paiement" },
+  { href: "/pro/paiements", label: "Paiements" },
 ];
 
 export default function Layout({ children }: { children: React.ReactNode }) {
