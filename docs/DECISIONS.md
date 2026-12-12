@@ -1,0 +1,30 @@
+# Journal des décisions
+
+Format : date — décision — statut. Les plus récentes en haut.
+
+## 12 déc. 2026 — Décidé
+- **Pas de commission ALLY (0 %), pour les artistes comme pour les commerçants.** La plateforme est financée par une **contribution volontaire du client** au paiement, sur le modèle de HelloAsso. *Remplace* la commission de 3 %.
+  - La contribution est facultative et clairement présentée comme telle. Jamais pré-remplie ou pré-cochée sans que ce soit visible et modifiable à 0 en un clic.
+  - Ce n'est pas un don déductible : ALLY est une plateforme, pas une association. Ne pas l'appeler « don » à ALLY. C'est un revenu pour ALLY, à voir avec un comptable (TVA).
+  - Conséquence : ALLY paie les frais Stripe. Une vente sans contribution coûte donc environ 1,5 % + 0,25 € à ALLY. À surveiller dès la bêta (taux de contribution moyen).
+- **La part ONG est librement choisie par chaque professionnel** (artiste ou commerçant), de 0 à 100 %, pour chaque encaissement.
+- **Stripe Connect : comptes Express pour les pros et les ONG, versement direct par Stripe à chacun.** ALLY ne détient jamais les fonds (pas de compte tampon).
+- **Contribution du professionnel : prélevée sur sa part.** Le client paie le prix affiché.
+- **Frais Stripe : à la charge d'ALLY.** Ils sont désormais couverts uniquement par les contributions volontaires.
+- **Remboursement : l'ONG conserve sa part.** Le professionnel rembourse seul la part ONG au client (logique de remboursement à coder à l'étape 5).
+
+## Décisions techniques (12 déc. 2026)
+- Montants stockés en **centimes entiers**, pourcentages en **points de base** entiers (3000 = 30 %). Aucun float.
+- Arrondi au demi supérieur sur la commission et la part ONG ; le professionnel reçoit le reste, la somme tombe juste au centime.
+- La décomposition complète est calculée une fois et stockée dans la transaction, avec copie des taux appliqués.
+- Nom de l'application dans `src/config/app.ts` (`APP_NAME`), modifiable par variable d'environnement.
+- Les points ouverts sont des **réglages** (`src/lib/split/config.ts`), pas du code en dur : chaque option est déjà testée.
+
+## Points encore ouverts
+- Encore ouverts, sans urgence : Tap to Pay (SumUp ou Stripe), cadre juridique des reçus fiscaux et reversements.
+
+## Historique repris de la spécification
+- 20 nov. : V1 limitée aux artistes ; commission 3 % ; prototype sans vrai paiement. *Remplacé* par les décisions ci-dessous.
+- 12 nov. : nom provisoire ALLY ; catalogue par rubriques ; critère « reçu fiscal » pour les ONG ; présentation en quatre volets.
+- Décidé dans la spécification : V1 couvre artistes, commerçants, clients, ONG et administrateur ; choix de l'ONG par le client dans la même transaction ; don libre supplémentaire ; publication anonymisée ; label ALLY après validation manuelle ; commission artistes 3 % en bêta.
+- Nom final : à choisir (Cairn, Mano, Soli, Alia ; vérifications INPI, EUIPO, domaine, Instagram).
