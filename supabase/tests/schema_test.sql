@@ -83,4 +83,51 @@ select expect_failure($$ insert into transactions (encashment_id) values (null) 
 reset role;
 select set_config('request.jwt.sub', '', false);
 
+-- Étape 2 : demande d'inscription puis validation par un admin
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-000000000009', 'admin@exemple.test');
+insert into user_roles values ('00000000-0000-0000-0000-000000000009', 'admin');
+select submit_organization_application('00000000-0000-0000-0000-000000000002', '[EXEMPLE] Ocean Care', 'exemple-sante',
+  'Description', '', '123456789', '', 'c@exemple.test', true, array[5, 6]::smallint[], 5::smallint);
+do $$
+declare v_id uuid; v_slug text;
+begin
+  select id, slug into v_id, v_slug from organizations where name = '[EXEMPLE] Ocean Care';
+  assert v_slug = 'exemple-sante-2', 'un slug déjà pris reçoit un suffixe';
+  assert (select count(*) from organization_category_links where organization_id = v_id) = 2;
+  assert (select count(*) from organization_members where organization_id = v_id) = 1;
+end $$;
+select expect_failure($$ select review_organization((select id from organizations where name = '[EXEMPLE] Ocean Care'),
+  '00000000-0000-0000-0000-000000000009', 'validate', 'validated', '') $$, 'validation sans vérification préalable');
+select expect_failure($$ select review_organization((select id from organizations where name = '[EXEMPLE] Ocean Care'),
+  '00000000-0000-0000-0000-000000000002', 'start_review', 'in_review', '') $$, 'décision prise par un non-administrateur');
+select review_organization((select id from organizations where name = '[EXEMPLE] Ocean Care'),
+  '00000000-0000-0000-0000-000000000009', 'start_review', 'in_review', '');
+select expect_failure($$ select review_organization((select id from organizations where name = '[EXEMPLE] Ocean Care'),
+  '00000000-0000-0000-0000-000000000009', 'validate', 'validated', '', 'eligible', null) $$, 'habilitée sans justificatif');
+select review_organization((select id from organizations where name = '[EXEMPLE] Ocean Care'),
+  '00000000-0000-0000-0000-000000000009', 'validate', 'validated', '', 'eligible', 'Rescrit fiscal reçu le 12/12');
+do $$ begin
+  assert (select status = 'validated' and label_granted_at is not null and tax_receipt_status = 'eligible'
+          from organizations where name = '[EXEMPLE] Ocean Care'), 'ONG validée avec label et statut fiscal';
+  assert exists (select 1 from user_roles where user_id = '00000000-0000-0000-0000-000000000002' and role = 'ngo_member'),
+    'le demandeur devient membre d''ONG';
+  assert (select count(*) from audit_log where action like 'organization.%') = 3, 'soumission + 2 décisions tracées';
+end $$;
+select review_organization((select id from organizations where name = '[EXEMPLE] Ocean Care'),
+  '00000000-0000-0000-0000-000000000009', 'suspend', 'suspended', 'Comptes non publiés');
+do $$ begin
+  assert (select label_granted_at is null from organizations where name = '[EXEMPLE] Ocean Care'), 'la suspension retire le label';
+end $$;
+set role anon;
+select set_config('request.jwt.sub', '', false);
+do $$ begin
+  assert (select count(*) from organizations) = 3, 'un visiteur non connecté lit la bibliothèque (ONG validées seulement)';
+  perform count(*) from encashments;
+end $$;
+reset role;
+set role authenticated;
+select expect_failure($$ select review_organization(gen_random_uuid(), gen_random_uuid(), 'x', 'validated', '') $$,
+  'appel direct de la fonction de validation par un utilisateur');
+reset role;
+
 \echo 'TOUS LES TESTS DU SCHÉMA SONT PASSÉS'

@@ -3,6 +3,10 @@
 Format : date — décision — statut. Les plus récentes en haut.
 
 ## 12 déc. 2026 — Décidé
+- **Trois tableaux de bord en V1, d'après les visuels d'Arthur** : Professionnel (artistes et commerçants), ONG, et **Particulier** (donateur, compte léger). Leurs menus, chiffres clés et fonctions sont listés dans `docs/PLAN.md` (étapes 7, 8 et 8b). Nouveautés par rapport à la spécification : pages « Projets » et « Impact » pour les ONG, actualités des projets pour les donateurs, tableau de bord Particulier complet.
+- **Tableau de bord Entreprise (RSE) retiré.**
+- **Frais de plateforme : réglables, à fixer plus tard** (les visuels montrent 10 %). Le réglage existe déjà (`commissionBpsByType`) ; valeur actuelle 0 % + contribution volontaire.
+- **Identité visuelle** d'après les visuels : logo cœur, bleu vif sur fond blanc, texte bleu nuit, cartes arrondies, boutons de don rapide (+1/+2/+3 € en magasin, +5/+10/+20 € en ligne).
 - **Pas de commission ALLY (0 %), pour les artistes comme pour les commerçants.** La plateforme est financée par une **contribution volontaire du client** au paiement, sur le modèle de HelloAsso. *Remplace* la commission de 3 %.
   - La contribution est facultative et clairement présentée comme telle. Jamais pré-remplie ou pré-cochée sans que ce soit visible et modifiable à 0 en un clic.
   - Ce n'est pas un don déductible : ALLY est une plateforme, pas une association. Ne pas l'appeler « don » à ALLY. C'est un revenu pour ALLY, à voir avec un comptable (TVA).
@@ -14,6 +18,9 @@ Format : date — décision — statut. Les plus récentes en haut.
 - **Remboursement : l'ONG conserve sa part.** Le professionnel rembourse seul la part ONG au client (logique de remboursement à coder à l'étape 5).
 
 ## Décisions techniques (12 déc. 2026)
+- Étape 2 : l'inscription et la validation des ONG passent par des fonctions SQL atomiques (`submit_organization_application`, `review_organization`) réservées au serveur. Chaque décision est revérifiée en base (transitions autorisées, rôle admin) et écrite dans le journal d'audit.
+- Une ONG ne peut être marquée « habilitée aux reçus fiscaux » qu'avec une référence de justificatif. La suspension ou le retrait enlève le label. Le dépôt de fichiers justificatifs arrivera avec l'espace ONG (étape 8).
+- À la validation, les membres de l'ONG reçoivent le rôle « membre d'ONG ».
 - Étape 1 : Next.js 16 (TypeScript, Tailwind), Supabase (PostgreSQL + authentification), Vitest.
 - Connexion sans mot de passe par lien envoyé par email (moins de risques qu'un mot de passe, limitation des envois gérée par Supabase).
 - Rôles stockés en base (`user_roles`) : professionnel, client, membre d'ONG, administrateur. L'administrateur accède à tous les espaces.

@@ -1,19 +1,19 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { APP_NAME } from "@/config/app";
+import { Logo } from "@/components/ui/Logo";
 import { getSessionUser } from "@/lib/auth/session";
 import { signOut } from "@/app/deconnexion/actions";
 
 async function AccountStatus() {
   const user = await getSessionUser();
   if (!user) {
-    return <Link href="/connexion" className="underline">Connexion</Link>;
+    return <Link href="/connexion" className="rounded-xl bg-brand-600 px-3 py-1.5 font-semibold text-white hover:bg-brand-700">Connexion</Link>;
   }
   return (
     <div className="flex items-center gap-3">
-      <Link href="/compte" className="underline">{user.email ?? "Mon compte"}</Link>
+      <Link href="/compte" className="font-medium text-ink-700 hover:text-brand-600">{user.email ?? "Mon compte"}</Link>
       <form action={signOut}>
-        <button type="submit" className="rounded-md border border-zinc-300 px-2 py-1 hover:bg-zinc-100">
+        <button type="submit" className="rounded-xl border border-brand-100 px-2.5 py-1 font-semibold text-ink-700 hover:bg-brand-50">
           Se déconnecter
         </button>
       </form>
@@ -21,12 +21,15 @@ async function AccountStatus() {
   );
 }
 
-/** Barre du haut : nom de l'application, compte connecté et déconnexion. */
+/** Barre du haut : nom de l’application, compte connecté et déconnexion. */
 export function AccountBar() {
   return (
-    <header className="flex items-center justify-between border-b border-zinc-200 px-4 py-2 text-sm">
-      <Link href="/" className="font-semibold">{APP_NAME}</Link>
-      <Suspense fallback={<span className="text-zinc-400">…</span>}>
+    <header className="flex items-center justify-between border-b border-brand-100 bg-white px-4 py-3 text-sm">
+      <div className="flex items-center gap-6">
+        <Link href="/" aria-label="Accueil"><Logo size="sm" /></Link>
+        <Link href="/associations" className="hidden font-semibold text-ink-700 hover:text-brand-600 sm:inline">Associations</Link>
+      </div>
+      <Suspense fallback={<span className="text-ink-300">…</span>}>
         <AccountStatus />
       </Suspense>
     </header>

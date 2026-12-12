@@ -1,6 +1,7 @@
 "use server";
 import { headers } from "next/headers";
 import { z } from "zod";
+import { safeNextPath } from "@/lib/auth/redirect";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -20,7 +21,9 @@ export async function sendMagicLink(_prev: LoginState, formData: FormData): Prom
     const supabase = await createSupabaseServerClient();
     const { error } = await supabase.auth.signInWithOtp({
       email: parsed.data,
-      options: { emailRedirectTo: `${origin}/auth/callback` },
+      options: {
+        emailRedirectTo: `${origin}/auth/callback?suite=${encodeURIComponent(safeNextPath(formData.get("suite")))}`,
+      },
     });
     if (error) {
       console.error("[connexion] Supabase a refusé l'envoi :", error.status, error.code, error.message);
