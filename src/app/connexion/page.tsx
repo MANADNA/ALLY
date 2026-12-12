@@ -1,11 +1,36 @@
-import { APP_NAME } from "@/config/app";
+import { Suspense } from "react";
+import { Card } from "@/components/ui/Card";
+import { Logo } from "@/components/ui/Logo";
+import { safeNextPath } from "@/lib/auth/redirect";
 import { LoginForm } from "./LoginForm";
 
-export default function ConnexionPage() {
+async function Form({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const { suite, erreur } = await searchParams;
   return (
-    <main className="mx-auto max-w-sm p-8">
-      <h1 className="mb-6 text-2xl font-semibold">Connexion à {APP_NAME}</h1>
-      <LoginForm />
+    <>
+      {erreur && (
+        <p className="rounded-xl bg-danger-50 px-4 py-3 text-sm text-danger-700">
+          Ce lien de connexion n’est plus valable. Demandez-en un nouveau.
+        </p>
+      )}
+      <LoginForm next={safeNextPath(Array.isArray(suite) ? suite[0] : suite)} />
+    </>
+  );
+}
+
+export default function ConnexionPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  return (
+    <main className="flex flex-1 items-center justify-center bg-surface px-4 py-16">
+      <Card className="flex w-full max-w-sm flex-col gap-5 p-7">
+        <Logo />
+        <div>
+          <h1 className="text-xl font-bold">Connexion</h1>
+          <p className="text-sm text-ink-500">Recevez un lien de connexion par email, sans mot de passe.</p>
+        </div>
+        <Suspense fallback={null}>
+          <Form searchParams={searchParams} />
+        </Suspense>
+      </Card>
     </main>
   );
 }

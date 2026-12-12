@@ -1,22 +1,44 @@
-import Link from "next/link";
+import { ButtonLink } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Logo } from "@/components/ui/Logo";
 import { APP_NAME } from "@/config/app";
+
+const STEPS = [
+  { n: 1, title: "Créez un lien en 10 secondes", text: "Une œuvre, une prestation ou un montant libre, et l’association que vous soutenez." },
+  { n: 2, title: "Partagez-le partout", text: "Instagram, site, QR code en boutique : vos clients paient en un geste." },
+  { n: 3, title: "La répartition est automatique", text: "Chaque part est versée au bon bénéficiaire, avec la preuve et le suivi en temps réel." },
+];
 
 export default function Home() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center gap-6 p-8">
-      <h1 className="text-4xl font-semibold tracking-tight">{APP_NAME}</h1>
-      <p className="text-lg text-zinc-600">
-        Encaissez vos ventes et reversez automatiquement une part à l’association de votre choix.
-      </p>
-      <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
-        Version de développement : aucun vrai paiement, données d’exemple uniquement.
-      </p>
-      <nav className="flex flex-wrap gap-3 text-sm">
-        <Link className="rounded-lg border px-3 py-2" href="/pro">Espace professionnel</Link>
-        <Link className="rounded-lg border px-3 py-2" href="/ong">Espace ONG</Link>
-        <Link className="rounded-lg border px-3 py-2" href="/admin">Administration</Link>
-        <Link className="rounded-lg border px-3 py-2" href="/connexion">Connexion</Link>
-      </nav>
+    <main className="flex flex-1 flex-col">
+      <section className="bg-gradient-to-b from-brand-50 to-white px-4 py-16">
+        <div className="mx-auto flex max-w-5xl flex-col items-start gap-6">
+          <Logo size="lg" />
+          <h1 className="max-w-3xl text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+            La solution solidaire simple, automatique et 100 % transparente
+          </h1>
+          <p className="max-w-2xl text-lg text-ink-500">
+            Vendez, encaissez, reversez à l’association de votre choix et suivez l’impact, sans complexité.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <ButtonLink href="/associations">Découvrir les associations</ButtonLink>
+            <ButtonLink href="/associations/inscription" variant="secondary">Inscrire mon association</ButtonLink>
+          </div>
+          <p className="rounded-xl bg-warning-50 px-3 py-2 text-sm text-warning-700">
+            Version de développement de {APP_NAME} : aucun vrai paiement, données d’exemple uniquement.
+          </p>
+        </div>
+      </section>
+      <section className="mx-auto grid w-full max-w-5xl gap-4 px-4 py-12 sm:grid-cols-3">
+        {STEPS.map((s) => (
+          <Card key={s.n} className="flex flex-col gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 font-bold text-white">{s.n}</span>
+            <h2 className="font-bold">{s.title}</h2>
+            <p className="text-sm text-ink-500">{s.text}</p>
+          </Card>
+        ))}
+      </section>
     </main>
   );
 }

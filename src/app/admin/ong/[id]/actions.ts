@@ -1,0 +1,51 @@
+"use server";
+import { refresh } from "next/cache";
+import { requireRole } from "@/lib/auth/session";
+import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { REVIEW_ACTIONS, transition, TransitionError, type OrganizationStatus, type ReviewAction } from "@/lib/organizations/status";
+
+export type ReviewState = { status: "idle" } | { status: "error"; message: string } | { status: "done"; message: string };
+
+const TAX_STATUSES = ["eligible", "not_eligible", "unknown"] as const;
+
+export async function reviewOrganization(_prev: ReviewState, form: FormData): Promise<ReviewState> {
+  const admin = await requireRole("admin"); // revérifié à chaque action, côté serveur
+  const orgId = String(form.get("orgId") ?? "");
+  const action = String(form.get("action") ?? "") as ReviewAction;
+  const currentStatus = String(form.get("currentStatus") ?? "") as OrganizationStatus;
+  const note = String(form.get("note") ?? "").trim().slice(0, 2000);
+  const taxRaw = String(form.get("taxStatus") ?? "");
+  const taxStatus = (TAX_STATUSES as readonly string[]).includes(taxRaw) ? (taxRaw as (typeof TAX_STATUSES)[number]) : null;
+  const taxProof = String(form.get("taxProof") ?? "").trim().slice(0, 300);
+
+  if (!REVIEW_ACTIONS.includes(action)) return { status: "error", message: "Action inconnue." };
+  let result;
+  try {
+    result = transition(currentStatus, action);
+  } catch (e) {
+    if (e instanceof TransitionError) return { status: "error", message: e.message };
+    throw e;
+  }
+  if (result.requiresNote && !note) {
+    return { status: "error", message: "Ajoutez une note : elle explique la décision à l’association." };
+  }
+  if (taxStatus === "eligible" && !taxProof) {
+    return { status: "error", message: "Indiquez la référence du justificatif pour marquer l’ONG « habilitée »." };
+  }
+
+  const { error } = await createSupabaseAdminClient().rpc("review_organization", {
+    p_org: orgId,
+    p_actor: admin.id,
+    p_action: action,
+    p_next: result.next,
+    p_note: note,
+    p_tax_status: taxStatus,
+    p_tax_proof: taxProof || null,
+  });
+  if (error) {
+    console.error("[validation ONG]", error.code, error.message);
+    return { status: "error", message: `Décision refusée par la base : ${error.message}` };
+  }
+  refresh();
+  return { status: "done", message: "Décision enregistrée et tracée dans le journal d’audit." };
+}
