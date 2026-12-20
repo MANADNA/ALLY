@@ -23,6 +23,7 @@ export async function GET() {
       .from("user_roles")
       .select("role", { count: "exact", head: true });
     result.lecture_des_roles = error ? `erreur ${error.code ?? ""} ${error.message}`.trim() : "ok";
+    result.base_etapes = await checkSchema();
   }
   return Response.json(result);
 }
@@ -38,4 +39,20 @@ function describeStripePublishable(k: string | undefined): string {
   if (k.trim().startsWith("pk_test_")) return "ok (mode test)";
   if (k.trim().startsWith("pk_live_")) return "clé réelle : mettre la clé de test";
   return "format inattendu (doit commencer par pk_test_)";
+}
+
+/** Les mises à jour de la base (migrations) lancées dans Supabase, et ce qui manque. */
+async function checkSchema(): Promise<Record<string, string>> {
+  const db = createSupabaseAdminClient();
+  const probe = async (table: string, columns: string) => {
+    const { error } = await db.from(table).select(columns, { count: "exact", head: true });
+    return error ? `MANQUANTE (${error.code ?? ""} ${error.message})`.trim() : "ok";
+  };
+  const { count, error } = await db.from("organizations").select("id", { count: "exact", head: true }).eq("status", "validated");
+  return {
+    etape_3_encaissements: await probe("payment_links", "public_id"),
+    etape_4_stripe_20261215000000: await probe("professional_profiles", "stripe_transfers_active"),
+    etape_4_sessions_de_paiement: await probe("checkout_sessions", "id"),
+    associations_validees: error ? `erreur ${error.message}` : String(count ?? 0),
+  };
 }

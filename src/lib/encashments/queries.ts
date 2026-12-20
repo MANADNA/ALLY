@@ -133,17 +133,19 @@ export interface CheckoutTarget {
 }
 
 async function buildPublicPayment(encashmentId: string, linkId: string, request: { id: string; amount: number; expires: string } | null): Promise<CheckoutTarget | null> {
-  const { data: enc } = await db()
+  const { data: enc, error: encError } = await db()
     .from("encashments")
     .select("id, kind, title, description, price_cents, ngo_share_bps, contribution_cents, cause, message, " +
       "allow_customer_choice, status, default_organization_id, professional_id, " +
       "suggestions:encashment_suggested_organizations(organization_id, position)")
     .eq("id", encashmentId)
     .maybeSingle();
+  if (encError) console.error("[paiement] lecture de l'encaissement impossible :", encError.code, encError.message);
   const e = enc as unknown as (EncashmentRow & { professional_id: string }) | null;
   if (!e || e.status !== "active") return null;
-  const { data: pro } = await db().from("professional_profiles")
+  const { data: pro, error: proError } = await db().from("professional_profiles")
     .select("public_name, kind, stripe_account_id, stripe_details_submitted, stripe_transfers_active").eq("id", e.professional_id).single();
+  if (proError) console.error("[paiement] lecture du professionnel impossible :", proError.code, proError.message);
   if (!pro) return null;
   const orgIds = [e.default_organization_id, ...e.suggestions.sort((a, b) => a.position - b.position).map((s) => s.organization_id)]
     .filter((x): x is string => Boolean(x));
@@ -152,7 +154,10 @@ async function buildPublicPayment(encashmentId: string, linkId: string, request:
     : { data: [] as OrgOption[] };
   const byId = new Map((orgs ?? []).map((o) => [o.id, o as OrgOption]));
   const ordered = [...new Set(orgIds)].map((id) => byId.get(id)).filter((o): o is OrgOption => Boolean(o));
-  if (ordered.length === 0) return null; // aucune ONG validée : paiement impossible
+  if (ordered.length === 0) {
+    console.error("[paiement] aucune association validée pour l'encaissement", e.id);
+    return null; // aucune ONG validée : paiement impossible
+  }
   const payment: PublicPayment = {
     linkId,
     encashment: {
