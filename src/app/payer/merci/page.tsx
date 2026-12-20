@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { connection } from "next/server";
+import { after, connection } from "next/server";
+import { recordPaidCheckoutSession } from "@/lib/payments/processing";
+import { createPaymentStore } from "@/lib/payments/store";
+import { createStripeGateway } from "@/lib/payments/stripe-gateway";
 import { Suspense } from "react";
 import { Card } from "@/components/ui/Card";
 import { formatCents } from "@/lib/money/parse";
@@ -19,7 +22,14 @@ async function Receipt({ searchParams }: { searchParams: Promise<{ session?: str
     .eq("stripe_checkout_session_id", session.id).maybeSingle();
   if (!row) return <Missing />;
   const paid = session.payment_status === "paid";
-  // Affichage immédiat. La transaction définitive est créée par le webhook signé de Stripe (étape 5).
+  // Affichage immédiat. La transaction définitive est créée par le webhook signé de Stripe (étape 5) ;
+  // en filet de sécurité, on l'enregistre aussi ici, après la réponse, à partir de la session relue chez Stripe.
+  if (paid) {
+    after(async () => {
+      await recordPaidCheckoutSession(session, { store: createPaymentStore(), stripe: createStripeGateway(stripe) })
+        .catch((e) => console.error("[merci] enregistrement du paiement", e instanceof Error ? e.message : e));
+    });
+  }
   if (paid && row.status === "open") {
     const pi = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
     await db.from("checkout_sessions").update({ status: "completed", completed_at: new Date().toISOString(), stripe_payment_intent_id: pi ?? null })

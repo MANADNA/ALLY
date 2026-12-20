@@ -24,6 +24,9 @@ export function createStripeGateway(stripe: Stripe): StripeGateway {
         feeCents,
       };
     },
+    async getCheckoutSession(sessionId) {
+      return stripe.checkout.sessions.retrieve(sessionId);
+    },
     async findTransfer(transferGroup, payoutId) {
       const list = await stripe.transfers.list({ transfer_group: transferGroup, limit: 100 });
       return list.data.find((t) => t.metadata?.payout_id === payoutId)?.id ?? null;

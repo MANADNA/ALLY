@@ -138,6 +138,20 @@ export function createPaymentStore(db: SupabaseClient = createSupabaseAdminClien
         .update({ status: "failed", last_error: reason, updated_at: new Date().toISOString() }).eq("id", id);
       if (error) fail("virement en échec", error);
     },
+    async listUnrecordedCheckoutSessions() {
+      const since = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
+      const { data, error } = await db.from("checkout_sessions").select("id, stripe_checkout_session_id")
+        .in("status", ["open", "completed"]).not("stripe_checkout_session_id", "is", null)
+        .gte("created_at", since).order("created_at").limit(200);
+      if (error) fail("lecture des paiements à rattraper", error);
+      const rows = data ?? [];
+      if (rows.length === 0) return [];
+      const { data: txs, error: e2 } = await db.from("transactions").select("checkout_session_id")
+        .in("checkout_session_id", rows.map((r) => r.id));
+      if (e2) fail("lecture des transactions", e2);
+      const done = new Set((txs ?? []).map((t) => t.checkout_session_id));
+      return rows.filter((r) => !done.has(r.id)).map((r) => r.stripe_checkout_session_id as string);
+    },
     async hasRefund(stripeRefundId) {
       const { data, error } = await db.from("refunds").select("id").eq("stripe_refund_id", stripeRefundId).maybeSingle();
       if (error) fail("lecture du remboursement", error);

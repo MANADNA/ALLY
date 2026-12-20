@@ -92,6 +92,8 @@ export interface PaymentStore {
   /** Remet le virement en attente, avec la raison (ex. ONG pas encore inscrite). */
   markPayoutWaiting(id: string, reason: string): Promise<void>;
   markPayoutFailed(id: string, reason: string): Promise<void>;
+  /** Sessions Stripe des paiements récents (30 jours) qui n'ont pas encore de transaction. */
+  listUnrecordedCheckoutSessions(): Promise<string[]>;
   hasRefund(stripeRefundId: string): Promise<boolean>;
   recordRefund(input: RecordRefundInput): Promise<void>;
   markDisputed(transactionId: string, dispute: { stripeDisputeId: string; amountCents: number; reason: string | null }): Promise<void>;
@@ -119,6 +121,8 @@ export interface TransferRequest {
 
 export interface StripeGateway {
   getPayment(paymentIntentId: string): Promise<PaymentDetails>;
+  /** Relit une session Checkout chez Stripe (objet brut, comme dans un événement). */
+  getCheckoutSession(sessionId: string): Promise<unknown>;
   /** Cherche un virement déjà créé pour ce versement (métadonnée payout_id), pour ne jamais payer deux fois. */
   findTransfer(transferGroup: string, payoutId: string): Promise<string | null>;
   createTransfer(req: TransferRequest): Promise<string>;
@@ -185,6 +189,15 @@ async function dispatch(event: StripeEventLike, deps: Deps): Promise<EventOutcom
     default:
       return "ignored";
   }
+}
+
+/**
+ * Enregistre un paiement Checkout payé et envoie ses virements. Utilisé par le webhook, et en filet de
+ * sécurité par la page de remerciement et la relance quotidienne (session relue chez Stripe).
+ * Rejouable sans risque : une seule transaction et un seul virement par bénéficiaire.
+ */
+export async function recordPaidCheckoutSession(session: unknown, deps: Deps): Promise<EventOutcome> {
+  return handleCheckoutPaid(asObj(session), deps);
 }
 
 async function handleCheckoutPaid(session: Obj, deps: Deps): Promise<EventOutcome> {
@@ -284,6 +297,24 @@ export async function retryUnsentPayouts(deps: Deps, filter?: { organizationId?:
     const tx = await deps.store.getTransaction(payout.transaction_id);
     if (!tx) continue;
     counts[await sendPayout(payout, tx, deps)]++;
+  }
+  return counts;
+}
+
+/**
+ * Rattrapage : enregistre les paiements payés dont le webhook n'est pas arrivé (webhook pas encore
+ * configuré, panne…). Chaque session est relue chez Stripe : rien ne vient du navigateur.
+ */
+export async function reconcileCheckouts(deps: Deps): Promise<{ recorded: number; pending: number; failed: number }> {
+  const counts = { recorded: 0, pending: 0, failed: 0 };
+  for (const sessionId of await deps.store.listUnrecordedCheckoutSessions()) {
+    try {
+      const outcome = await recordPaidCheckoutSession(await deps.stripe.getCheckoutSession(sessionId), deps);
+      if (outcome === "handled") counts.recorded++; else counts.pending++;
+    } catch (e) {
+      counts.failed++;
+      deps.log?.("[rattrapage] échec", { sessionId, message: e instanceof Error ? e.message : String(e) });
+    }
   }
   return counts;
 }
