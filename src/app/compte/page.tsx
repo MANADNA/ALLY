@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { PROTECTED_AREAS, hasRole } from "@/lib/auth/roles";
 import { getSessionUser } from "@/lib/auth/session";
+import { PasswordForm } from "./PasswordForm";
 
 const ROLE_LABELS: Record<string, string> = {
   professional: "Professionnel",
@@ -33,6 +34,13 @@ async function AccountDetails() {
         <Link href="/devenir-pro" className="text-center underline">Créer mon espace professionnel</Link>
       )}
     </div>
+    <section className="mt-8 border-t border-brand-100 pt-6">
+      <h2 className="text-lg font-semibold">Mot de passe</h2>
+      <p className="mt-1 mb-3 text-sm text-zinc-600">
+        Créez un mot de passe pour vous connecter sans attendre d’email.
+      </p>
+      <PasswordForm />
+    </section>
     </>
   );
 }

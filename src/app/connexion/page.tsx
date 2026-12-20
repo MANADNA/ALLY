@@ -25,7 +25,7 @@ export default function ConnexionPage({ searchParams }: { searchParams: Promise<
         <Logo />
         <div>
           <h1 className="text-xl font-bold">Connexion</h1>
-          <p className="text-sm text-ink-500">Recevez un lien de connexion par email, sans mot de passe.</p>
+          <p className="text-sm text-ink-500">Avec votre mot de passe, ou avec un lien reçu par email.</p>
         </div>
         <Suspense fallback={null}>
           <Form searchParams={searchParams} />
