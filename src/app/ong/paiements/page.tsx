@@ -6,6 +6,9 @@ import { getMyOrganization } from "@/lib/organizations/queries";
 import { expressDashboardUrl, refreshConnectStatus } from "@/lib/stripe/connect";
 import { connectErrorMessage } from "@/lib/stripe/errors";
 import { stripeConfigured } from "@/lib/stripe/server";
+import { canReceiveTransfers } from "@/lib/stripe/mode";
+import { payoutSummary, releaseWaitingPayouts } from "@/lib/payments/payouts-summary";
+import { PayoutSummaryCard } from "@/components/payment/PayoutSummaryCard";
 import { startOrgOnboarding } from "./actions";
 
 async function Content({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -22,10 +25,17 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
   if (ready && org.stripe_account_id) {
     status = (await refreshConnectStatus({ table: "organizations", id: org.id }, org.stripe_account_id).catch(() => null)) ?? status;
   }
+  const canReceive = canReceiveTransfers(status);
+  // Inscription terminée : les virements qui attendaient partent maintenant.
+  if (ready && canReceive) await releaseWaitingPayouts({ organizationId: org.id });
+  const summary = await payoutSummary({ organizationId: org.id });
   const dashboardUrl = ready && org.stripe_account_id && status.detailsSubmitted ? await expressDashboardUrl(org.stripe_account_id) : null;
   return (
-    <ConnectPanel status={status} hasAccount={Boolean(org.stripe_account_id)} stripeReady={ready} action={startOrgOnboarding}
+    <>
+      <PayoutSummaryCard summary={summary} canReceive={canReceive} />
+      <ConnectPanel status={status} hasAccount={Boolean(org.stripe_account_id)} stripeReady={ready} action={startOrgOnboarding}
       dashboardUrl={dashboardUrl} who="ong" error={connectErrorMessage(sp.erreur, sp.detail, isAdmin)} />
+    </>
   );
 }
 
