@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { requireProfessional } from "@/lib/encashments/queries";
 import { ensureExpressAccount, onboardingUrl } from "@/lib/stripe/connect";
+import { stripeErrorDetail } from "@/lib/stripe/errors";
 
 export async function startProOnboarding(): Promise<void> {
   const { pro } = await requireProfessional();
@@ -12,8 +13,9 @@ export async function startProOnboarding(): Promise<void> {
     });
     url = await onboardingUrl(accountId, "/pro/paiements");
   } catch (e) {
-    console.error("[stripe] inscription pro", e instanceof Error ? e.message : e);
-    redirect("/pro/paiements?erreur=1");
+    const detail = stripeErrorDetail(e);
+    console.error("[stripe] inscription pro", detail);
+    redirect(`/pro/paiements?erreur=1&detail=${encodeURIComponent(detail)}`);
   }
   redirect(url);
 }

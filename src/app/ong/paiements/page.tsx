@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/Card";
 import { requireRole } from "@/lib/auth/session";
 import { getMyOrganization } from "@/lib/organizations/queries";
 import { expressDashboardUrl, refreshConnectStatus } from "@/lib/stripe/connect";
+import { connectErrorMessage } from "@/lib/stripe/errors";
 import { stripeConfigured } from "@/lib/stripe/server";
 import { startOrgOnboarding } from "./actions";
 
@@ -11,6 +12,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
   const user = await requireRole("ngo_member");
   const org = await getMyOrganization(user.id);
   const sp = await searchParams;
+  const isAdmin = user.roles.includes("admin");
   if (!org) return <Card><p className="text-sm text-ink-700">Aucune association n’est rattachée à votre compte.</p></Card>;
   if (org.status !== "validated") {
     return <Card><p className="text-sm text-ink-700">Les paiements s’activent une fois votre association validée par notre équipe.</p></Card>;
@@ -23,7 +25,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
   const dashboardUrl = ready && org.stripe_account_id && status.detailsSubmitted ? await expressDashboardUrl(org.stripe_account_id) : null;
   return (
     <ConnectPanel status={status} hasAccount={Boolean(org.stripe_account_id)} stripeReady={ready} action={startOrgOnboarding}
-      dashboardUrl={dashboardUrl} who="ong" error={sp.erreur ? "Stripe n’a pas répondu. Réessayez dans un instant." : undefined} />
+      dashboardUrl={dashboardUrl} who="ong" error={connectErrorMessage(sp.erreur, sp.detail, isAdmin)} />
   );
 }
 

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth/session";
 import { getMyOrganization } from "@/lib/organizations/queries";
 import { ensureExpressAccount, onboardingUrl } from "@/lib/stripe/connect";
+import { stripeErrorDetail } from "@/lib/stripe/errors";
 
 export async function startOrgOnboarding(): Promise<void> {
   const user = await requireRole("ngo_member");
@@ -15,8 +16,9 @@ export async function startOrgOnboarding(): Promise<void> {
     });
     url = await onboardingUrl(accountId, "/ong/paiements");
   } catch (e) {
-    console.error("[stripe] inscription ONG", e instanceof Error ? e.message : e);
-    redirect("/ong/paiements?erreur=1");
+    const detail = stripeErrorDetail(e);
+    console.error("[stripe] inscription ONG", detail);
+    redirect(`/ong/paiements?erreur=1&detail=${encodeURIComponent(detail)}`);
   }
   redirect(url);
 }
