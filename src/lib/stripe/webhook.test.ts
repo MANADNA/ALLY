@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { acceptsEventMode, describeWebhookSecret, isCronAuthorized, webhookSecrets } from "./webhook";
+import { acceptsEventMode, describeWebhookSecret, normalizeWebhookSecret, isCronAuthorized, webhookSecrets } from "./webhook";
 
 describe("webhook Stripe", () => {
   it("ne garde que des secrets de signature valides", () => {
@@ -25,8 +25,19 @@ describe("diagnostic du secret de webhook", () => {
     expect(describeWebhookSecret(undefined)).toMatch(/^absent/);
     expect(describeWebhookSecret(" whsec_abc ")).toBe("ok");
     expect(describeWebhookSecret("we_123")).toMatch(/identifiant/);
-    expect(describeWebhookSecret('"whsec_abc"')).toMatch(/guillemets/);
+    expect(describeWebhookSecret('"whsec_abc"')).toMatch(/^ok/);
+    expect(describeWebhookSecret("sk_test_secretvalue")).toMatch(/« sk_ » et fait 19 caractères/);
     expect(describeWebhookSecret("sk_test_x")).toMatch(/whsec_/);
     expect(describeWebhookSecret("sk_test_secretvalue")).not.toContain("secretvalue");
+  });
+});
+
+describe("nettoyage du secret collé à la main", () => {
+  it("retrouve le secret malgré espaces, guillemets, invisibles ou ligne complète", () => {
+    for (const v of [" whsec_Ab12\n", '"whsec_Ab12"', "\u200Bwhsec_Ab12\uFEFF", "STRIPE_WEBHOOK_SECRET=whsec_Ab12"]) {
+      expect(normalizeWebhookSecret(v)).toBe("whsec_Ab12");
+    }
+    expect(normalizeWebhookSecret("we_123")).toBeNull();
+    expect(webhookSecrets({ STRIPE_WEBHOOK_SECRET: "STRIPE_WEBHOOK_SECRET=whsec_Ab12" })).toEqual(["whsec_Ab12"]);
   });
 });
