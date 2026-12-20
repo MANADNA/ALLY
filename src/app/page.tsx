@@ -1,3 +1,4 @@
+import { AuthLinkError } from "@/components/AuthLinkError";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Logo } from "@/components/ui/Logo";
@@ -12,6 +13,7 @@ const STEPS = [
 export default function Home() {
   return (
     <main className="flex flex-1 flex-col">
+      <AuthLinkError />
       <section className="bg-gradient-to-b from-brand-50 to-white px-4 py-16">
         <div className="mx-auto flex max-w-5xl flex-col items-start gap-6">
           <Logo size="lg" />

@@ -58,6 +58,11 @@ Format : date — décision — statut. Les plus récentes en haut.
 - Garde-fou : une clé Stripe réelle (`sk_live_`) est refusée tant que `STRIPE_ALLOW_LIVE` n'est pas à « oui ». `/api/sante` indique le type de clé, jamais sa valeur.
 - Point à trancher à l'étape 5 : si l'ONG n'a pas encore terminé son inscription Stripe, sa part attend sur le compte de la plateforme jusqu'à son inscription (exception temporaire au « pas de compte tampon »).
 
+## Connexion par lien email (20 déc. 2026)
+- Les emails de connexion Supabase utilisent un lien `https://natisse.com/auth/callback?token_hash=…&type=email` (modèles « Magic Link » et « Confirm signup » modifiés dans Supabase). Ce lien fonctionne dans n'importe quel navigateur, même ouvert depuis l'application mail ou un autre appareil ; l'ancien lien par défaut ne marchait que dans le navigateur qui l'avait demandé.
+- Après connexion : retour à la page demandée (gardée 1 h dans un cookie), sinon **Mon compte**, qui affiche l'email connecté, ses rôles et des boutons vers ses espaces.
+- Un lien expiré ou déjà utilisé renvoie vers la connexion avec une explication, au lieu de l'accueil.
+
 ## Points encore ouverts
 - Encore ouverts, sans urgence : Tap to Pay (SumUp ou Stripe), cadre juridique des reçus fiscaux et reversements.
 

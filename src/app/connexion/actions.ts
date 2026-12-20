@@ -1,7 +1,7 @@
 "use server";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { z } from "zod";
-import { safeNextPath } from "@/lib/auth/redirect";
+import { NEXT_PATH_COOKIE, safeNextPath } from "@/lib/auth/redirect";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -18,11 +18,12 @@ export async function sendMagicLink(_prev: LoginState, formData: FormData): Prom
   }
   try {
     const origin = (await headers()).get("origin") ?? "";
+    const next = safeNextPath(formData.get("suite"));
     const supabase = await createSupabaseServerClient();
     const { error } = await supabase.auth.signInWithOtp({
       email: parsed.data,
       options: {
-        emailRedirectTo: `${origin}/auth/callback?suite=${encodeURIComponent(safeNextPath(formData.get("suite")))}`,
+        emailRedirectTo: `${origin}/auth/callback?suite=${encodeURIComponent(next)}`,
       },
     });
     if (error) {
@@ -32,6 +33,8 @@ export async function sendMagicLink(_prev: LoginState, formData: FormData): Prom
       }
       return { status: "error", message: `Envoi impossible (${error.code ?? error.status ?? "erreur inconnue"}).` };
     }
+    // Page demandée gardée 1 h : le lien des modèles d'email Natisse ne la transporte pas.
+    (await cookies()).set(NEXT_PATH_COOKIE, next, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 3600 });
     return { status: "sent" };
   } catch (e) {
     console.error("[connexion] Erreur inattendue :", e);
