@@ -1,4 +1,6 @@
 "use server";
+import { getSessionUser } from "@/lib/auth/session";
+import { STRIPE_GENERIC_ERROR, connectErrorMessage, stripeErrorDetail } from "@/lib/stripe/errors";
 import { redirect } from "next/navigation";
 import { APP_NAME } from "@/config/app";
 import { getCheckoutTargetByLink, getCheckoutTargetByRequest } from "@/lib/encashments/queries";
@@ -79,9 +81,11 @@ export async function startCheckout(_prev: CheckoutState, form: FormData): Promi
     await db.from("checkout_sessions").update({ stripe_checkout_session_id: session.id }).eq("id", row.id);
     url = session.url;
   } catch (e) {
-    console.error("[paiement] stripe", e instanceof Error ? e.message : e);
+    const detail = stripeErrorDetail(e);
+    console.error("[paiement] stripe", detail);
     await db.from("checkout_sessions").update({ status: "failed" }).eq("id", row.id);
-    return { message: "Stripe n’a pas répondu. Réessayez dans un instant." };
+    const isAdmin = (await getSessionUser())?.roles.includes("admin") ?? false;
+    return { message: connectErrorMessage("1", detail, isAdmin) ?? STRIPE_GENERIC_ERROR };
   }
   if (!url) return { message: "Stripe n’a pas répondu. Réessayez dans un instant." };
   redirect(url);
