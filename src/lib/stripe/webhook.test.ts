@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { acceptsEventMode, isCronAuthorized, webhookSecrets } from "./webhook";
+import { acceptsEventMode, describeWebhookSecret, isCronAuthorized, webhookSecrets } from "./webhook";
 
 describe("webhook Stripe", () => {
   it("ne garde que des secrets de signature valides", () => {
@@ -17,5 +17,16 @@ describe("webhook Stripe", () => {
     const s = "0123456789abcdef0123";
     expect(isCronAuthorized(`Bearer ${s}`, s)).toBe(true);
     expect(isCronAuthorized(`Bearer ${s}x`, s)).toBe(false);
+  });
+});
+
+describe("diagnostic du secret de webhook", () => {
+  it("explique ce qui ne va pas sans afficher la valeur", () => {
+    expect(describeWebhookSecret(undefined)).toMatch(/^absent/);
+    expect(describeWebhookSecret(" whsec_abc ")).toBe("ok");
+    expect(describeWebhookSecret("we_123")).toMatch(/identifiant/);
+    expect(describeWebhookSecret('"whsec_abc"')).toMatch(/guillemets/);
+    expect(describeWebhookSecret("sk_test_x")).toMatch(/whsec_/);
+    expect(describeWebhookSecret("sk_test_secretvalue")).not.toContain("secretvalue");
   });
 });

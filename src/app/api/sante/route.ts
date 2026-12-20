@@ -3,7 +3,7 @@ import { describeSupabaseEnv } from "@/lib/supabase/diagnostic";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { keyKind } from "@/lib/supabase/key-kind";
 import { checkStripeSecretKey } from "@/lib/stripe/mode";
-import { webhookSecrets } from "@/lib/stripe/webhook";
+import { describeWebhookSecret } from "@/lib/stripe/webhook";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
 /**
@@ -18,7 +18,7 @@ export async function GET() {
     type_cle_service: keyKind(process.env.SUPABASE_SERVICE_ROLE_KEY),
     stripe_cle_secrete: describeStripeSecret(),
     stripe_cle_publique: describeStripePublishable(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY),
-    stripe_webhook: webhookSecrets(process.env).length > 0 ? "ok" : "absent (STRIPE_WEBHOOK_SECRET)",
+    stripe_webhook: describeWebhookSecret(process.env.STRIPE_WEBHOOK_SECRET),
     relance_virements: process.env.CRON_SECRET?.trim() ? "activée" : "désactivée (CRON_SECRET facultatif)",
   };
   if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {

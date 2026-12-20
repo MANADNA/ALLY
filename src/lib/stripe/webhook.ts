@@ -16,3 +16,13 @@ export function isCronAuthorized(header: string | null, secret: string | undefin
   if (!s || s.length < 16) return false;
   return header === `Bearer ${s}`;
 }
+
+/** État du secret de webhook pour le diagnostic, sans jamais révéler sa valeur. */
+export function describeWebhookSecret(value: string | undefined): string {
+  const v = value?.trim();
+  if (!v) return "absent (STRIPE_WEBHOOK_SECRET)";
+  if (v.startsWith("whsec_")) return "ok";
+  if (v.startsWith("we_")) return "valeur incorrecte : c'est l'identifiant de la destination (we_…), il faut le secret de signature (whsec_…)";
+  if (/^["']/.test(v)) return "valeur incorrecte : retirer les guillemets autour du secret";
+  return "valeur incorrecte : le secret de signature doit commencer par whsec_";
+}
