@@ -2,6 +2,13 @@
 
 Format : date — décision — statut. Les plus récentes en haut.
 
+## 20 déc. 2026 — Textes juridiques (brouillons)
+- Premières versions en ligne : **CGU** (`/cgu`), **politique de confidentialité** (`/confidentialite`), **mentions légales** (`/mentions-legales`) et **charte des associations** (`/charte-ong`), avec liens dans un pied de page présent sur tout le site.
+- Chaque page affiche un bandeau « Brouillon, sans valeur juridique » ; les éléments à compléter (raison sociale, médiateur, délais…) sont écrits [entre crochets] et surlignés.
+- Les textes sont dans `src/content/legal/` ; nom et domaine viennent de `APP_NAME` et `APP_DOMAIN` (nouvelle constante, `src/config/app.ts`).
+- Points à faire trancher par un avocat avant ouverture : `docs/JURIDIQUE-A-VALIDER.md` (statut de paiement, qui est le donateur et reçus fiscaux, TVA de la contribution, DAC7, médiateur, RGPD…).
+- Choix rédactionnels repris des décisions existantes : vente conclue entre le pro et le client ; pas de commission ; contribution volontaire jamais appelée « don » ; l'ONG garde sa part en cas de remboursement ; reçus fiscaux émis par l'association seule.
+
 ## 20 déc. 2026 — Décidé
 - **Nom définitif : Natisse** (écrit « Natisse », domaine principal **natisse.com** ; natisse.fr et natisse.online aussi réservés). Remplace le nom provisoire ALLY, abandonné à cause de la marque européenne Ally Financial et du .com déjà pris. Nom voulu universel, pour une ambition internationale (la Guadeloupe n'est que le marché test).
   - Le nom reste centralisé dans `APP_NAME` (`src/config/app.ts`), jamais en dur.

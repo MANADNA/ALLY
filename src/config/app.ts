@@ -10,3 +10,6 @@ export const DEFAULT_CURRENCY = "eur" as const;
 
 /** 1 % = 100 points de base (bps). 100 % = 10 000 bps. */
 export const BPS_100_PERCENT = 10_000;
+
+/** Domaine principal du site (textes juridiques, liens). Ne pas l'écrire en dur ailleurs. */
+export const APP_DOMAIN = process.env.NEXT_PUBLIC_APP_DOMAIN ?? "natisse.com";

@@ -16,7 +16,7 @@ Les services à souscrire sont signalés par 💳.
 | 8 | **Tableau de bord ONG** | Menu : Accueil, Dons reçus, Projets, Impact, Preuves, Paramètres. Chiffres clés : reçus via la plateforme, contributeurs + graphique. Suivre les dons en temps réel ; détail par artiste, commerçant, campagne ; télécharger les preuves de reversement ; publier ses projets et résultats ; communiquer avec la communauté ; fiche publique, justificatifs, export | — |
 | 8b | **Tableau de bord Particulier** (donateur, compte léger) | Menu : Accueil, Mes contributions, Mes artistes, Associations, Impact, Paramètres. Chiffres clés : achats solidaires, montant contribué, associations soutenues + photos des causes. Suivre ses achats et dons ; voir l'impact de ses contributions ; découvrir de nouvelles causes ; recevoir les actualités et résultats des projets ; obtenir ses reçus si éligibles | — |
 | 9 | **Espace administrateur** | Validation, transactions, litiges et remboursements, reversements, journal d'audit | — |
-| 10 | **Avant ouverture** | Textes juridiques (CGU, confidentialité, charte ONG), passage Stripe en réel (nom final ✅ Natisse, décidé le 20 déc. 2026) | 💳 Stripe en mode réel, plans payants si le trafic l'exige |
+| 10 | **Avant ouverture** | Textes juridiques (CGU, confidentialité, mentions légales, charte ONG : brouillons en ligne le 20 déc. 2026, relecture avocat à faire, voir `docs/JURIDIQUE-A-VALIDER.md`), passage Stripe en réel (nom final ✅ Natisse, décidé le 20 déc. 2026) | 💳 Stripe en mode réel, plans payants si le trafic l'exige |
 
 Retiré : tableau de bord Entreprise (RSE), décision du 12 déc. 2026.
 
