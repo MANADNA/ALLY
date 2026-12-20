@@ -43,6 +43,8 @@ export async function startCheckout(_prev: CheckoutState, form: FormData): Promi
   if (!stripe) return { message: "Le paiement n’est pas encore disponible sur la plateforme." };
 
   const db = createSupabaseAdminClient();
+  // Client connecté : le paiement apparaîtra dans son espace particulier (jamais obligatoire pour payer).
+  const customer = await getSessionUser().catch(() => null);
   const baseRow = {
     encashment_id: target.encashmentId, payment_request_id: target.paymentRequestId, professional_id: target.professionalId,
     organization_id: plan.organization.id, price_cents: plan.split.priceCents, ngo_share_bps: plan.split.ngoShareBps,
@@ -55,9 +57,11 @@ export async function startCheckout(_prev: CheckoutState, form: FormData): Promi
     commission_bps: plan.split.commissionBps, contribution_mode: plan.split.contributionMode,
     stripe_fee_bearer: plan.split.stripeFeeBearer,
   };
-  let { data: row, error } = await db.from("checkout_sessions").insert({ ...baseRow, ...frozenSettings }).select("id").single();
+  let { data: row, error } = await db.from("checkout_sessions")
+    .insert({ ...baseRow, ...frozenSettings, customer_user_id: customer?.id ?? null }).select("id").single();
   if (error && isMissingColumnError(error.code) && settingsMatchDatabaseDefaults(frozenSettings)) {
-    // Base pas encore mise à jour (migration de l'étape 5) : ses valeurs par défaut sont ces mêmes réglages.
+    // Base pas encore mise à jour (migrations des étapes 5 et 8) : ses valeurs par défaut sont ces mêmes réglages ;
+    // seul le lien vers l'espace particulier est perdu pour ce paiement.
     console.error("[paiement] colonnes de l'étape 5 absentes, enregistrement sans elles");
     ({ data: row, error } = await db.from("checkout_sessions").insert(baseRow).select("id").single());
   }

@@ -3,13 +3,29 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { OrganizationBadges, TransparencyMeter } from "@/components/organizations/OrganizationBadges";
 import { OrganizationAvatar } from "@/components/organizations/OrganizationCard";
+import { formatDate } from "@/components/dashboard/ContributionTable";
+import { PostCard } from "@/components/dashboard/PostCard";
+import { Badge } from "@/components/ui/Badge";
 import { Card, StatTile } from "@/components/ui/Card";
+import { computeTotals } from "@/lib/contributions/aggregate";
+import { listOrganizationContributions } from "@/lib/contributions/queries";
+import { formatCents } from "@/lib/money/parse";
+import { formatCount, impactByUnit } from "@/lib/organizations/content";
+import { getOrganizationProfile, listPosts, listProjects } from "@/lib/organizations/posts";
 import { getPublicOrganization, listCategories } from "@/lib/organizations/queries";
 
 async function OrganizationDetails({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const [org, categories] = await Promise.all([getPublicOrganization(slug), listCategories()]);
   if (!org) notFound();
+  // Transparence : uniquement des totaux, jamais de donnée personnelle de donateur.
+  const [profile, contributions, projects, posts] = await Promise.all([
+    getOrganizationProfile(org.id), listOrganizationContributions(org.id),
+    listProjects([org.id], { publicOnly: true }), listPosts([org.id], { publicOnly: true, limit: 12 }),
+  ]);
+  const totals = computeTotals(contributions);
+  const impact = impactByUnit(posts);
+  const lastAt = contributions[0]?.createdAt;
   const names = org.categories
     .sort((a, b) => Number(b.is_primary) - Number(a.is_primary))
     .map((c) => categories.find((k) => k.id === c.category_id))
@@ -17,6 +33,10 @@ async function OrganizationDetails({ params }: { params: Promise<{ slug: string 
 
   return (
     <>
+      {profile?.cover_image_url && (
+        // eslint-disable-next-line @next/next/no-img-element -- photo externe choisie par l’association
+        <img src={profile.cover_image_url} alt="" className="h-48 w-full rounded-[var(--radius-card)] object-cover sm:h-64" />
+      )}
       <Card className="flex flex-col gap-5 p-6 sm:flex-row sm:items-start">
         <OrganizationAvatar org={org} size={80} />
         <div className="flex flex-1 flex-col gap-3">
@@ -46,11 +66,47 @@ async function OrganizationDetails({ params }: { params: Promise<{ slug: string 
         </Card>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        {/* Les totaux viendront du fil public de transparence (étape 6). */}
-        <StatTile value="0 €" label="Reçus via la plateforme" />
-        <StatTile value="—" label="Dernier don publié" />
-      </div>
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-bold">Transparence</h2>
+        <div className="grid gap-4 sm:grid-cols-4">
+          <StatTile value={formatCents(totals.ngoTotalCents)} label="Reçus via la plateforme" />
+          <StatTile value={formatCount(totals.contributors)} label="Contributeurs" />
+          <StatTile value={formatCount(totals.professionals)} label="Artistes et commerçants engagés" />
+          <StatTile value={lastAt ? formatDate(lastAt) : "—"} label="Dernier don" />
+        </div>
+        {impact.length > 0 && (
+          <Card className="flex flex-wrap gap-x-10 gap-y-3 bg-brand-50">
+            {impact.map((i) => (
+              <div key={i.unit}><p className="text-2xl font-extrabold text-brand-700">{formatCount(i.value)}</p><p className="text-sm text-ink-700">{i.unit}</p></div>
+            ))}
+          </Card>
+        )}
+      </section>
+
+      {projects.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-lg font-bold">Projets</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {projects.map((p) => (
+              <Card key={p.id} className="flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <Badge tone={p.status === "completed" ? "success" : "brand"}>{p.status === "completed" ? "Terminé" : "En cours"}</Badge>
+                  {p.goal_cents && <span className="text-xs font-semibold text-ink-500">Objectif {formatCents(p.goal_cents)}</span>}
+                </div>
+                <h3 className="font-bold">{p.title}</h3>
+                {p.summary && <p className="line-clamp-4 whitespace-pre-line text-sm text-ink-700">{p.summary}</p>}
+              </Card>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {posts.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-lg font-bold">Actualités et résultats</h2>
+          <div className="grid gap-4 sm:grid-cols-2">{posts.map((p) => <PostCard key={p.id} post={p} />)}</div>
+        </section>
+      )}
     </>
   );
 }
