@@ -1,5 +1,6 @@
 "use client";
 import { useActionState } from "react";
+import { PasswordInput } from "@/components/forms/PasswordInput";
 import { PASSWORD_MIN_LENGTH } from "@/lib/auth/password";
 import { setPassword, type PasswordState } from "./actions";
 
@@ -17,10 +18,10 @@ export function PasswordForm() {
   return (
     <form action={action} className="flex flex-col gap-3">
       <label htmlFor="password" className="text-sm font-medium">Nouveau mot de passe</label>
-      <input id="password" name="password" type="password" required minLength={PASSWORD_MIN_LENGTH}
+      <PasswordInput id="password" name="password" required minLength={PASSWORD_MIN_LENGTH}
         autoComplete="new-password" className={inputClass} />
       <label htmlFor="confirmation" className="text-sm font-medium">Confirmer le mot de passe</label>
-      <input id="confirmation" name="confirmation" type="password" required minLength={PASSWORD_MIN_LENGTH}
+      <PasswordInput id="confirmation" name="confirmation" required minLength={PASSWORD_MIN_LENGTH}
         autoComplete="new-password" className={inputClass} />
       <button type="submit" disabled={pending}
         className="rounded-xl bg-brand-600 px-4 py-2.5 font-semibold text-white hover:bg-brand-700 disabled:opacity-50">

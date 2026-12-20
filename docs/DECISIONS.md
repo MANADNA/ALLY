@@ -63,6 +63,7 @@ Format : date — décision — statut. Les plus récentes en haut.
 - Après connexion : retour à la page demandée (gardée 1 h dans un cookie), sinon **Mon compte**, qui affiche l'email connecté, ses rôles et des boutons vers ses espaces.
 - Un lien expiré ou déjà utilisé renvoie vers la connexion avec une explication, au lieu de l'accueil.
 - Le service d'email intégré de Supabase n'envoie que quelques emails par heure et interdit de modifier les modèles. On ajoute donc la **connexion par mot de passe** (facultative) : après une première connexion par lien, chacun peut créer son mot de passe dans Mon compte (8 à 72 caractères) et se connecter ensuite sans email. Le lien par email reste disponible.
+- Chaque champ mot de passe a un bouton « Afficher / Masquer » pour éviter les fautes de frappe.
 - Pour lever la limite d'envoi, brancher un service d'email (SMTP) dans Supabase : la boîte Hostinger de Natisse en attendant Resend (étape 6).
 
 ## Points encore ouverts
