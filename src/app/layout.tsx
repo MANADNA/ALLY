@@ -3,6 +3,7 @@ import { APP_NAME } from "@/config/app";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { AccountBar } from "@/components/AccountBar";
+import { SiteFooter } from "@/components/layout/SiteFooter";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-full flex flex-col">
         <AccountBar />
         {children}
+        <SiteFooter />
       </body>
     </html>
   );
