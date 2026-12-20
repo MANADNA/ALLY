@@ -9,6 +9,7 @@ import { ENCASHMENT_STATUS_LABELS } from "@/lib/encashments/schema";
 import { getMyEncashment, listSelectableOrganizations, requireProfessional } from "@/lib/encashments/queries";
 import { getBaseUrl } from "@/lib/http/base-url";
 import { formatBps, formatCents } from "@/lib/money/parse";
+import { buildEmbedSnippet } from "@/lib/pro-dashboard/embed";
 import { qrSvg } from "@/lib/qr";
 import { setEncashmentStatus } from "../actions";
 import { AmountForm } from "./AmountForm";
@@ -61,6 +62,8 @@ async function Details({ params }: { params: Promise<{ id: string }> }) {
         </Card>
       )}
 
+      {url && enc.kind === "product" && <EmbedCard url={url} />}
+
       <Card className="flex flex-wrap items-center gap-2">
         <span className="mr-2 text-sm font-semibold">Statut :</span>
         {(["active", "paused", "archived"] as const).filter((s) => s !== enc.status).map((s) => (
@@ -74,6 +77,28 @@ async function Details({ params }: { params: Promise<{ id: string }> }) {
         ))}
       </Card>
     </>
+  );
+}
+
+/** Bouton à coller sur le site du professionnel : aperçu, deux styles, code prêt à copier. */
+function EmbedCard({ url }: { url: string }) {
+  const variants = (["plein", "contour"] as const).map((style) => ({ style, html: buildEmbedSnippet({ url, label: "Acheter et soutenir", style }) }));
+  return (
+    <Card className="flex flex-col gap-4">
+      <div>
+        <h2 className="font-bold">Bouton pour votre site</h2>
+        <p className="text-sm text-ink-500">Copiez ce code dans votre site (Wix, WordPress, Shopify, Squarespace…) : vos visiteurs paient en un clic et soutiennent votre association.</p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {variants.map((v) => (
+          <div key={v.style} className="flex flex-col gap-3 rounded-2xl border border-brand-100 p-4">
+            <div className="flex min-h-20 items-center justify-center rounded-xl bg-surface p-4" dangerouslySetInnerHTML={{ __html: v.html }} />
+            <code className="line-clamp-3 break-all rounded-xl bg-surface px-3 py-2 text-[11px] text-ink-500">{v.html}</code>
+            <CopyButton text={v.html} label={v.style === "plein" ? "Copier le bouton bleu" : "Copier le bouton blanc"} />
+          </div>
+        ))}
+      </div>
+    </Card>
   );
 }
 

@@ -69,6 +69,15 @@ Format : date — décision — statut. Les plus récentes en haut.
 ## Comptes Stripe des pros et des ONG (20 déc. 2026)
 - Stripe refuse l'accord de service « recipient » quand la plateforme et le compte sont tous deux en France. Les comptes Express sont donc créés avec l'**accord de service complet**, en demandant les capacités `card_payments` et `transfers`. Le fonctionnement ne change pas : le client paie la plateforme, qui reverse au pro et à l'ONG (charges et virements séparés).
 
+## Tableau de bord professionnel, étape 7 (20 déc. 2026)
+- Menu repris des visuels : Accueil, Ventes, Liens de paiement, Mon engagement, Impact, Paramètres. Le compte Stripe (Paiements) est rangé dans Paramètres.
+- Chiffres clés : reversé aux associations (mis en avant), chiffre d'affaires (somme des prix de vente), nombre de ventes et revenu net, liens actifs ; courbe du chiffre d'affaires sur 30 jours (jours à l'heure de Paris).
+- Une vente vient de la transaction définitive (étape 5) ; tant qu'elle n'existe pas, la session de paiement terminée s'affiche « En confirmation ». Les montants sont relus tels qu'ils ont été figés, jamais recalculés. Ventes remboursées ou échouées : listées mais hors des totaux.
+- Export CSV au format des tableurs français (« ; », montants « 12,50 », accents lisibles dans Excel), par période.
+- Justificatif de vente imprimable / PDF depuis le détail d'une vente (ce n'est pas un reçu fiscal).
+- Bouton à intégrer : simple lien stylé (bleu ou blanc), sans script, compatible avec Wix, WordPress, Shopify, etc.
+- « Mon engagement par défaut » (association, part, contribution, cause) pré-remplit les nouveaux liens ; les liens existants ne changent pas.
+
 ## Points encore ouverts
 - Encore ouverts, sans urgence : Tap to Pay (SumUp ou Stripe), cadre juridique des reçus fiscaux et reversements.
 
