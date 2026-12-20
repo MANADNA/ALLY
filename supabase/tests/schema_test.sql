@@ -174,6 +174,60 @@ select set_config('request.jwt.sub', '', false);
 select expect_failure($$ select count(*) from checkout_sessions $$, 'lecture des paiements par un visiteur');
 reset role;
 
+-- Étape 5 : paiement confirmé → transaction figée et virements (rejouable)
+do $$
+declare v_chk uuid; v_tx uuid; v_tx2 uuid; v_pro_payout uuid;
+begin
+  insert into checkout_sessions (encashment_id, professional_id, organization_id, price_cents, ngo_share_bps,
+    professional_contribution_cents, free_donation_cents, platform_tip_cents, gross_cents, ngo_total_cents, professional_net_cents)
+  select encashment_id, professional_id, organization_id, 50000, 1000, 0, 2000, 200, 52200, 7000, 45000
+  from checkout_sessions limit 1 returning id into v_chk;
+  assert (select commission_bps = 0 and contribution_mode = 'deducted_from_professional' and stripe_fee_bearer = 'platform'
+          from checkout_sessions where id = v_chk), 'réglages figés par défaut';
+
+  v_tx := record_checkout_payment(v_chk, 'cs_test_5', 'pi_test_5', 'ch_test_5', 808, 0, 5000, 45000, -608);
+  v_tx2 := record_checkout_payment(v_chk, 'cs_test_5', 'pi_test_5', 'ch_test_5', 808, 0, 5000, 45000, -608);
+  assert v_tx = v_tx2, 'un webhook rejoué renvoie la même transaction';
+  assert (select count(*) from transactions where checkout_session_id = v_chk) = 1, 'une seule transaction par paiement';
+  assert (select status from checkout_sessions where id = v_chk) = 'completed', 'paiement marqué terminé';
+  assert (select count(*) from payouts where transaction_id = v_tx) = 2, 'un virement pour le pro et un pour l''ONG';
+  assert (select amount_cents from payouts where transaction_id = v_tx and recipient_type = 'organization') = 7000, 'part ONG';
+
+  select id into v_pro_payout from payouts where transaction_id = v_tx and recipient_type = 'professional';
+  assert claim_payout(v_pro_payout), 'premier envoi réservé';
+  assert not claim_payout(v_pro_payout), 'un virement en cours ne peut pas être réservé deux fois';
+  update payouts set status = 'paid', stripe_transfer_id = 'tr_test_5' where id = v_pro_payout;
+  assert not claim_payout(v_pro_payout), 'un virement envoyé ne repart jamais';
+
+  -- Remboursement total : 45 000 repris au pro, 7 000 dus par le pro, 200 rendus par la plateforme
+  perform record_refund(v_tx, 're_test_5', 0, 52200, 200, 52000, 45000, 0, 7000, 'trr_test_5', 'needs_review', 'test');
+  perform record_refund(v_tx, 're_test_5', 0, 52200, 200, 52000, 45000, 0, 7000, 'trr_test_5', 'needs_review', 'test');
+  assert (select count(*) from refunds where transaction_id = v_tx) = 1, 'remboursement compté une fois';
+  assert (select status = 'refunded' and refunded_cents = 52200 from transactions where id = v_tx), 'transaction remboursée';
+  assert (select reversed_cents from payouts where id = v_pro_payout) = 45000, 'reprise notée sur le virement du pro';
+  assert (select reversed_cents from payouts where transaction_id = v_tx and recipient_type = 'organization') = 0, 'l''ONG garde sa part';
+end $$;
+insert into checkout_sessions (encashment_id, professional_id, organization_id, price_cents, ngo_share_bps,
+  gross_cents, ngo_total_cents, professional_net_cents)
+select encashment_id, professional_id, organization_id, 1234, 0, 1234, 0, 1234 from checkout_sessions limit 1;
+select expect_failure($$ select record_checkout_payment(id, 'cs_x', 'pi_x', 'ch_x', 50, 0, 0, 1234, -49)
+  from checkout_sessions where gross_cents = 1234 $$, 'transaction déséquilibrée par le webhook');
+do $$ begin
+  assert (select count(*) from transactions t join checkout_sessions c on c.id = t.checkout_session_id where c.gross_cents = 1234) = 0,
+    'aucune transaction partielle après un refus';
+end $$;
+select expect_failure($$ select record_refund(id, 're_trop', refunded_cents, 1, 0, 1, 0, 0, 1, null, 'done', null)
+  from transactions where status = 'refunded' limit 1 $$, 'rembourser plus que le montant payé');
+select expect_failure($$ select record_refund(id, 're_desequilibre', refunded_cents, 100, 0, 90, 0, 0, 90, null, 'done', null)
+  from transactions where status = 'partially_refunded' or status = 'succeeded' limit 1 $$, 'remboursement déséquilibré');
+select expect_failure($$ update checkout_sessions set commission_bps = 300 $$, 'modification des réglages figés d''un paiement');
+set role authenticated;
+select set_config('request.jwt.sub', '00000000-0000-0000-0000-000000000099', false);
+select expect_failure($$ select claim_payout(id) from payouts limit 1 $$, 'réservation d''un virement par un utilisateur');
+select expect_failure($$ select record_checkout_payment(id, 'a', 'b', 'c', 0, 0, 0, 0, 0) from checkout_sessions limit 1 $$,
+  'enregistrement d''un paiement par un utilisateur');
+reset role;
+
 -- Étapes 8 et 8b : projets et publications des associations
 do $$
 declare v_org uuid; v_hidden uuid;

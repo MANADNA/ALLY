@@ -1,0 +1,4 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [{ "path": "/api/stripe/relancer-virements", "schedule": "0 5 * * *" }]
+}
