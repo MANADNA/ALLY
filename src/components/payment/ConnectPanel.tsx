@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { connectStatusLabel, type ConnectStatus } from "@/lib/stripe/mode";
 
@@ -30,6 +30,7 @@ export function ConnectPanel({ status, hasAccount, stripeReady, action, dashboar
         <p className="rounded-xl bg-warning-50 px-3 py-2 text-sm text-warning-700">Les paiements ne sont pas encore configurés sur la plateforme (clés Stripe absentes).</p>
       ) : (
         <div className="flex flex-wrap gap-3">
+          {done && who === "pro" && <ButtonLink href="/pro/liens/nouveau">Créer un lien de paiement</ButtonLink>}
           {!done && (
             <form action={action}><Button type="submit">{hasAccount ? "Continuer l’inscription Stripe" : "Activer les paiements"}</Button></form>
           )}
