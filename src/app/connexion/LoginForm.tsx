@@ -1,5 +1,6 @@
 "use client";
 import { useActionState } from "react";
+import { PasswordInput } from "@/components/forms/PasswordInput";
 import { login, type LoginState } from "./actions";
 
 const inputClass = "rounded-xl border border-brand-100 px-3.5 py-2.5 outline-none focus:border-brand-400";
@@ -22,7 +23,7 @@ export function LoginForm({ next = "/" }: { next?: string }) {
       <label htmlFor="password" className="text-sm font-medium">
         Mot de passe <span className="font-normal text-ink-500">(si vous en avez créé un)</span>
       </label>
-      <input id="password" name="password" type="password" autoComplete="current-password" className={inputClass} />
+      <PasswordInput id="password" name="password" autoComplete="current-password" className={inputClass} />
       <button type="submit" name="mode" value="password" disabled={pending}
         className="rounded-xl bg-brand-600 px-4 py-2.5 font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
         {pending ? "Patientez…" : "Se connecter"}
