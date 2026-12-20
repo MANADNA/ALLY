@@ -42,7 +42,10 @@ export async function startCheckout(_prev: CheckoutState, form: FormData): Promi
   if (!stripe) return { message: "Le paiement n’est pas encore disponible sur la plateforme." };
 
   const db = createSupabaseAdminClient();
+  // Client connecté : le paiement apparaîtra dans son espace particulier (jamais obligatoire pour payer).
+  const customer = await getSessionUser().catch(() => null);
   const { data: row, error } = await db.from("checkout_sessions").insert({
+    customer_user_id: customer?.id ?? null,
     encashment_id: target.encashmentId, payment_request_id: target.paymentRequestId, professional_id: target.professionalId,
     organization_id: plan.organization.id, price_cents: plan.split.priceCents, ngo_share_bps: plan.split.ngoShareBps,
     professional_contribution_cents: plan.split.professionalContributionCents, free_donation_cents: plan.split.freeDonationCents,

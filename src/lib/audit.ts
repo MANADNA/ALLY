@@ -11,6 +11,11 @@ export type AuditAction =
   | "professional.reject"
   | "encashment.share_changed"
   | "post.hide"
+  | "organization.profile_updated"
+  | "organization.project_created"
+  | "organization.project_status"
+  | "organization.post_published"
+  | "organization.post_withdrawn"
   | "payout.manual_retry"
   | "role.granted"
   | "role.revoked";

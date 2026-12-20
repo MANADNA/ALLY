@@ -174,4 +174,29 @@ select set_config('request.jwt.sub', '', false);
 select expect_failure($$ select count(*) from checkout_sessions $$, 'lecture des paiements par un visiteur');
 reset role;
 
+-- Étapes 8 et 8b : projets et publications des associations
+do $$
+declare v_org uuid; v_hidden uuid;
+begin
+  select id into v_org from organizations where status = 'validated' limit 1;
+  insert into organization_projects (organization_id, title, goal_cents) values (v_org, '[EXEMPLE] Cantine solidaire', 500000);
+  insert into organization_posts (organization_id, kind, title, impact_value, impact_unit) values (v_org, 'result', '[EXEMPLE] Bilan', 1200, 'repas servis');
+  insert into organization_posts (organization_id, kind, title, hidden) values (v_org, 'news', '[EXEMPLE] Retirée', true) returning id into v_hidden;
+  update checkout_sessions set customer_user_id = '00000000-0000-0000-0000-000000000001' where status = 'completed';
+end $$;
+select expect_failure($$ insert into organization_posts (organization_id, kind, title, impact_value)
+  select id, 'result', 'Chiffre sans unité', 10 from organizations limit 1 $$, 'chiffre d''impact sans unité');
+select expect_failure($$ insert into organization_projects (organization_id, title, goal_cents)
+  select id, 'Objectif nul', 0 from organizations limit 1 $$, 'objectif de projet à 0 €');
+set role anon;
+select set_config('request.jwt.sub', '', false);
+do $$ begin
+  assert (select count(*) from organization_posts where title = '[EXEMPLE] Bilan') = 1, 'résultat public visible';
+  assert (select count(*) from organization_posts where hidden) = 0, 'publication retirée invisible du public';
+  assert (select count(*) from organization_projects) >= 1, 'projets publics visibles';
+end $$;
+select expect_failure($$ insert into organization_posts (organization_id, kind, title) select id, 'news', 'Pirate' from organizations limit 1 $$,
+  'publication écrite par un visiteur');
+reset role;
+
 \echo 'TOUS LES TESTS DU SCHÉMA SONT PASSÉS'

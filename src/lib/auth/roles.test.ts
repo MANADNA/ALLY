@@ -27,6 +27,8 @@ describe("decideAccess", () => {
   it("mauvais rôle : refusé", () => {
     expect(decideAccess("/admin", { roles: ["professional"] })).toEqual({ allowed: false, reason: "forbidden" });
     expect(decideAccess("/ong", { roles: ["customer"] })).toEqual({ allowed: false, reason: "forbidden" });
+    expect(decideAccess("/mon-espace/contributions", { roles: ["customer"] })).toEqual({ allowed: true });
+    expect(decideAccess("/mon-espace", null)).toEqual({ allowed: false, reason: "login_required" });
     expect(decideAccess("/pro", { roles: ["ngo_member"] })).toEqual({ allowed: false, reason: "forbidden" });
   });
   it("bon rôle : autorisé", () => {

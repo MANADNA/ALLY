@@ -11,7 +11,8 @@ async function AccountStatus() {
   }
   return (
     <div className="flex items-center gap-3">
-      <Link href="/compte" className="font-medium text-ink-700 hover:text-brand-600">{user.email ?? "Mon compte"}</Link>
+      <Link href="/mon-espace" className="rounded-xl bg-brand-50 px-3 py-1.5 font-semibold text-brand-700 hover:bg-brand-100">Mon espace</Link>
+      <Link href="/compte" className="hidden font-medium text-ink-700 hover:text-brand-600 md:inline">{user.email ?? "Mon compte"}</Link>
       <form action={signOut}>
         <button type="submit" className="rounded-xl border border-brand-100 px-2.5 py-1 font-semibold text-ink-700 hover:bg-brand-50">
           Se déconnecter

@@ -13,6 +13,7 @@ export interface ProtectedArea {
 
 /** Espaces réservés. L'administrateur a accès à tous les espaces. */
 export const PROTECTED_AREAS: readonly ProtectedArea[] = [
+  { prefix: "/mon-espace", role: "customer", label: "Mon espace (achats et dons)" },
   { prefix: "/pro", role: "professional", label: "Espace professionnel" },
   { prefix: "/ong", role: "ngo_member", label: "Espace ONG" },
   { prefix: "/admin", role: "admin", label: "Administration" },

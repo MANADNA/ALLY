@@ -84,6 +84,16 @@ Format : date — décision — statut. Les plus récentes en haut.
 - Justificatif de vente imprimable / PDF depuis le détail d'une vente (ce n'est pas un reçu fiscal).
 - Bouton à intégrer : simple lien stylé (bleu ou blanc), sans script, compatible avec Wix, WordPress, Shopify, etc.
 - « Mon engagement par défaut » (association, part, contribution, cause) pré-remplit les nouveaux liens ; les liens existants ne changent pas.
+## Étapes 8 et 8b — espaces association et particulier (20 déc. 2026)
+- **Espace association** (`/ong`) : Accueil (reçus via la plateforme, contributeurs, mois en cours, artistes et commerçants engagés, histogramme sur 6 mois), Dons reçus (détail par artiste/commerçant et par campagne, export CSV), Projets (projets avec objectif facultatif, actualités et messages à la communauté), Impact (résultats avec chiffre concret, ex. « 1 200 repas servis »), Preuves (une preuve imprimable par virement Stripe), Paramètres (fiche publique, paiements, export).
+- L'association modifie seule sa présentation, son site, son logo, sa photo de couverture et son email de contact. Le nom, les numéros officiels et l'habilitation aux reçus fiscaux restent vérifiés par l'équipe. Chaque modification et publication est inscrite au journal d'audit.
+- Une publication n'est jamais supprimée : « Retirer » la masque (traçabilité, modération).
+- La fiche publique `/associations/…` devient la **page de transparence** : totaux reçus, contributeurs, vendeurs engagés, date du dernier don, chiffres d'impact, projets et actualités. Uniquement des totaux, jamais de donnée personnelle de donateur.
+- L'export CSV est au format Excel français (point-virgule, virgule décimale) et ne contient aucune donnée personnelle des donateurs (la vue filtrée par consentement viendra avec les reçus, étape 6).
+- **Espace particulier** (`/mon-espace`, tout compte connecté) : Accueil (achats solidaires, montant contribué, associations soutenues avec photos, nouvelles des associations, découvrir de nouvelles causes), Mes contributions (historique, justificatif imprimable par paiement), Mes artistes, Associations, Impact, Paramètres.
+- Un paiement apparaît dans l'espace d'un particulier s'il a été fait **connecté à son compte** ou avec **l'adresse email de son compte** (saisie pour le reçu). Le paiement sans compte reste possible.
+- **Reçus fiscaux** (provisoire, en attendant le cadre juridique) : seul le **don libre** du client à une association **habilitée** peut ouvrir droit à un reçu fiscal ; la part prise sur le prix par le vendeur n'est pas un don du client. Le justificatif de Natisse n'est pas un reçu fiscal : il indique de le demander à l'association.
+- Tant que la transaction définitive (étape 5, webhook) n'existe pas, les tableaux de bord comptent les paiements confirmés ; une même vente n'est jamais comptée deux fois.
 
 ## Points encore ouverts
 - Encore ouverts, sans urgence : Tap to Pay (SumUp ou Stripe), cadre juridique des reçus fiscaux et reversements.
