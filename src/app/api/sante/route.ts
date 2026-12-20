@@ -45,7 +45,8 @@ function describeStripePublishable(k: string | undefined): string {
 async function checkSchema(): Promise<Record<string, string>> {
   const db = createSupabaseAdminClient();
   const probe = async (table: string, columns: string) => {
-    const { error } = await db.from(table).select(columns, { count: "exact", head: true });
+    // Vraie lecture (0 ligne) : une requête « head » ne renvoie pas toujours l'erreur d'une table absente.
+    const { error } = await db.from(table).select(columns).limit(0);
     return error ? `MANQUANTE (${error.code ?? ""} ${error.message})`.trim() : "ok";
   };
   const { count, error } = await db.from("organizations").select("id", { count: "exact", head: true }).eq("status", "validated");
