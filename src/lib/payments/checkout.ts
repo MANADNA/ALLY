@@ -56,3 +56,13 @@ export function planCheckout(ctx: CheckoutContext, choice: CheckoutChoice, appNa
   if (choice.platformTipCents > 0) lines.push({ name: `Contribution volontaire à ${appName}`, amountCents: choice.platformTipCents });
   return { ok: true, organization, split, lines };
 }
+
+/** Colonne absente de la base (migration pas encore appliquée) : code PostgREST ou PostgreSQL. */
+export function isMissingColumnError(code: string | undefined): boolean {
+  return code === "PGRST204" || code === "42703";
+}
+
+/** Vrai si les réglages figés sont ceux que la base met par défaut (0 %, contribution prélevée, frais plateforme). */
+export function settingsMatchDatabaseDefaults(s: { commission_bps: number; contribution_mode: string; stripe_fee_bearer: string }): boolean {
+  return s.commission_bps === 0 && s.contribution_mode === "deducted_from_professional" && s.stripe_fee_bearer === "platform";
+}

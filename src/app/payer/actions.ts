@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { APP_NAME } from "@/config/app";
 import { getCheckoutTargetByLink, getCheckoutTargetByRequest } from "@/lib/encashments/queries";
 import { getBaseUrl } from "@/lib/http/base-url";
-import { checkoutChoiceSchema, planCheckout } from "@/lib/payments/checkout";
+import { checkoutChoiceSchema, isMissingColumnError, planCheckout, settingsMatchDatabaseDefaults } from "@/lib/payments/checkout";
 import { transferGroupFor } from "@/lib/payments/processing";
 import { getStripe } from "@/lib/stripe/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
@@ -45,17 +45,26 @@ export async function startCheckout(_prev: CheckoutState, form: FormData): Promi
   const db = createSupabaseAdminClient();
   // Client connecté : le paiement apparaîtra dans son espace particulier (jamais obligatoire pour payer).
   const customer = await getSessionUser().catch(() => null);
-  const { data: row, error } = await db.from("checkout_sessions").insert({
-    customer_user_id: customer?.id ?? null,
+  const baseRow = {
     encashment_id: target.encashmentId, payment_request_id: target.paymentRequestId, professional_id: target.professionalId,
     organization_id: plan.organization.id, price_cents: plan.split.priceCents, ngo_share_bps: plan.split.ngoShareBps,
     professional_contribution_cents: plan.split.professionalContributionCents, free_donation_cents: plan.split.freeDonationCents,
     platform_tip_cents: plan.split.platformTipCents, gross_cents: plan.split.grossCents, ngo_total_cents: plan.split.ngoTotalCents,
     professional_net_cents: plan.split.professionalNetCents, donor_email: choice.data.donorEmail || null,
-    // Réglages appliqués, figés avec le paiement (la transaction définitive ne relit jamais les réglages du moment).
+  };
+  // Réglages appliqués, figés avec le paiement (la transaction définitive ne relit jamais les réglages du moment).
+  const frozenSettings = {
     commission_bps: plan.split.commissionBps, contribution_mode: plan.split.contributionMode,
     stripe_fee_bearer: plan.split.stripeFeeBearer,
-  }).select("id").single();
+  };
+  let { data: row, error } = await db.from("checkout_sessions")
+    .insert({ ...baseRow, ...frozenSettings, customer_user_id: customer?.id ?? null }).select("id").single();
+  if (error && isMissingColumnError(error.code) && settingsMatchDatabaseDefaults(frozenSettings)) {
+    // Base pas encore mise à jour (migrations des étapes 5 et 8) : ses valeurs par défaut sont ces mêmes réglages ;
+    // seul le lien vers l'espace particulier est perdu pour ce paiement.
+    console.error("[paiement] colonnes de l'étape 5 absentes, enregistrement sans elles");
+    ({ data: row, error } = await db.from("checkout_sessions").insert(baseRow).select("id").single());
+  }
   if (error || !row) {
     console.error("[paiement] enregistrement", error?.code, error?.message);
     return { message: `Le paiement n’a pas pu démarrer (erreur technique ${error?.code ?? "inconnue"}).` };
