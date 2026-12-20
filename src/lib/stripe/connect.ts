@@ -53,11 +53,12 @@ export async function refreshConnectStatus(owner: ConnectOwner, accountId: strin
   const stripe = getStripe();
   if (!stripe) return null;
   const status = connectStatusFromAccount(await stripe.accounts.retrieve(accountId));
-  await createSupabaseAdminClient().from(owner.table).update({
+  const { error } = await createSupabaseAdminClient().from(owner.table).update({
     stripe_details_submitted: status.detailsSubmitted,
     stripe_payouts_enabled: status.payoutsEnabled,
     stripe_transfers_active: status.transfersActive,
   }).eq("id", owner.id);
+  if (error) console.error("[stripe] état du compte non enregistré :", error.code, error.message);
   return status;
 }
 
