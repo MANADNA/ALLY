@@ -7,9 +7,11 @@ import { getStripe } from "./server";
 export type ConnectOwner = { table: "professional_profiles" | "organizations"; id: string };
 
 /**
- * Compte Stripe Express « bénéficiaire » : il reçoit des virements de la plateforme mais n'encaisse pas
- * lui-même de cartes (accord de service « recipient »). Les clients paient la plateforme, qui reverse
- * aussitôt au pro et à l'ONG (charges et virements séparés, décision du 12 déc. 2026).
+ * Compte Stripe Express du pro ou de l'ONG. Les clients paient la plateforme, qui reverse aussitôt
+ * au pro et à l'ONG (charges et virements séparés, décision du 12 déc. 2026).
+ * Accord de service complet (« full ») : Stripe refuse l'accord « recipient » entre une plateforme
+ * française et des comptes français. Avec l'accord complet, Stripe exige de demander aussi la
+ * capacité « card_payments » en plus de « transfers ».
  */
 export async function ensureExpressAccount(owner: ConnectOwner, existing: string | null, opts: {
   email?: string | null; businessName: string; nonProfit: boolean;
@@ -23,10 +25,9 @@ export async function ensureExpressAccount(owner: ConnectOwner, existing: string
     email: opts.email ?? undefined,
     business_type: opts.nonProfit ? "non_profit" : undefined,
     business_profile: { name: opts.businessName },
-    capabilities: { transfers: { requested: true } },
-    tos_acceptance: { service_agreement: "recipient" },
+    capabilities: { card_payments: { requested: true }, transfers: { requested: true } },
     metadata: { owner_table: owner.table, owner_id: owner.id },
-  }, { idempotencyKey: `express-account-${owner.table}-${owner.id}` });
+  }, { idempotencyKey: `express-account-v2-${owner.table}-${owner.id}` });
   const { error } = await createSupabaseAdminClient().from(owner.table)
     .update({ stripe_account_id: account.id }).eq("id", owner.id).is("stripe_account_id", null);
   if (error) throw new Error(`Enregistrement du compte Stripe impossible : ${error.message}`);
