@@ -50,7 +50,7 @@ Format : date — décision — statut. Les plus récentes en haut.
 - Le nom de marque reste une constante (`APP_NAME`) : il changera sans toucher au code (choix en cours : Soutyen, Lyann Pay, Kenbe Pay…).
 
 ## Étape 4 — paiement Stripe en mode test (12 déc. 2026)
-- Pros et ONG ouvrent un compte Stripe **Express « bénéficiaire »** (accord de service *recipient*) : ils reçoivent des virements de la plateforme mais n'encaissent pas eux-mêmes les cartes. Inscription hébergée par Stripe, la plateforme ne voit jamais l'IBAN ni la pièce d'identité.
+- Pros et ONG ouvrent un compte Stripe **Express** : ils reçoivent des virements de la plateforme. Inscription hébergée par Stripe, la plateforme ne voit jamais l'IBAN ni la pièce d'identité. (L'accord « recipient » prévu au départ est refusé par Stripe en France : voir « Comptes Stripe des pros et des ONG ».)
 - Le client paie sur la page **Stripe Checkout** (carte, Apple Pay, Google Pay selon les moyens activés dans Stripe).
 - Le navigateur n'envoie que les choix du client (ONG, don, contribution facultative). Le serveur relit l'encaissement, recalcule la répartition et la **fige** dans `checkout_sessions` avant d'ouvrir la page Stripe. Don libre plafonné à 10 000 €, contribution à 100 €.
 - Un vendeur dont l'inscription Stripe n'est pas terminée ne peut pas encaisser (bouton Payer désactivé).
@@ -65,6 +65,9 @@ Format : date — décision — statut. Les plus récentes en haut.
 - Le service d'email intégré de Supabase n'envoie que quelques emails par heure et interdit de modifier les modèles. On ajoute donc la **connexion par mot de passe** (facultative) : après une première connexion par lien, chacun peut créer son mot de passe dans Mon compte (8 à 72 caractères) et se connecter ensuite sans email. Le lien par email reste disponible.
 - Chaque champ mot de passe a un bouton « Afficher / Masquer » pour éviter les fautes de frappe.
 - Pour lever la limite d'envoi, brancher un service d'email (SMTP) dans Supabase : la boîte Hostinger de Natisse en attendant Resend (étape 6).
+
+## Comptes Stripe des pros et des ONG (20 déc. 2026)
+- Stripe refuse l'accord de service « recipient » quand la plateforme et le compte sont tous deux en France. Les comptes Express sont donc créés avec l'**accord de service complet**, en demandant les capacités `card_payments` et `transfers`. Le fonctionnement ne change pas : le client paie la plateforme, qui reverse au pro et à l'ONG (charges et virements séparés).
 
 ## Points encore ouverts
 - Encore ouverts, sans urgence : Tap to Pay (SumUp ou Stripe), cadre juridique des reçus fiscaux et reversements.
