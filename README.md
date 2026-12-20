@@ -1,7 +1,9 @@
-# ALLY (nom provisoire)
+# Natisse
 
 Couche de paiement solidaire : chaque vente est répartie entre le professionnel et une ONG choisie.
 La plateforme ne prend pas de commission ; elle est financée par la contribution volontaire des clients.
+
+Site : natisse.com (domaine pas encore relié à Vercel).
 
 - Plan : `docs/PLAN.md` · Journal des décisions : `docs/DECISIONS.md`
 - Calcul de la répartition : `src/lib/split/`

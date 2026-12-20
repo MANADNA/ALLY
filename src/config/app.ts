@@ -1,9 +1,9 @@
 /**
  * Configuration globale de l'application.
- * Le nom « ALLY » est PROVISOIRE (alternatives : Cairn, Mano, Soli, Alia).
+ * Nom définitif : « Natisse » (domaine principal natisse.com), choisi le 20 déc. 2026.
  * Ne jamais écrire le nom en dur ailleurs : toujours importer APP_NAME.
  */
-export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME ?? "ALLY";
+export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME ?? "Natisse";
 
 /** Devise par défaut. Tous les montants sont des entiers en centimes. */
 export const DEFAULT_CURRENCY = "eur" as const;
