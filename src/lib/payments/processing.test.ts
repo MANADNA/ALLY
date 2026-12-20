@@ -4,7 +4,7 @@
  * remboursements (l'ONG garde sa part), litige, événements étrangers.
  */
 import { beforeEach, describe, expect, it } from "vitest";
-import { processStripeEvent, retryUnsentPayouts, WAITING_RECIPIENT, type Deps, type StripeEventLike } from "./processing";
+import { processStripeEvent, reconcileCheckouts, recordPaidCheckoutSession, retryUnsentPayouts, WAITING_RECIPIENT, type Deps, type StripeEventLike } from "./processing";
 import { FakeStore, FakeStripe } from "./testing/fakes";
 import { CHECKOUT_522 } from "./testing/fixtures";
 
@@ -206,5 +206,30 @@ describe("événements étrangers", () => {
     const e = event("customer.created", {});
     expect(await processStripeEvent(e, deps)).toBe("ignored");
     expect(await processStripeEvent(e, deps)).toBe("already_processed");
+  });
+});
+
+describe("filet de sécurité quand le webhook n'arrive pas", () => {
+  const session = { id: "cs_chk_1", payment_status: "paid", payment_intent: "pi_1", metadata: { checkout_id: "chk_1" } };
+
+  it("la page de remerciement enregistre le paiement, et le webhook arrivé ensuite ne double rien", async () => {
+    expect(await recordPaidCheckoutSession(session, deps)).toBe("handled");
+    expect(await recordPaidCheckoutSession(session, deps)).toBe("handled");
+    await processStripeEvent(completed(), deps);
+    expect(store.transactions.size).toBe(1);
+    expect(stripe.transfers).toHaveLength(2);
+  });
+
+  it("la relance quotidienne rattrape un paiement payé sans transaction", async () => {
+    stripe.sessions.set("cs_chk_1", session);
+    expect(await reconcileCheckouts(deps)).toEqual({ recorded: 1, pending: 0, failed: 0 });
+    expect(stripe.transfers.map((t) => t.amountCents)).toEqual([45000, 7000]);
+    expect(await reconcileCheckouts(deps)).toEqual({ recorded: 0, pending: 0, failed: 0 });
+  });
+
+  it("une session non payée n'est pas enregistrée", async () => {
+    stripe.sessions.set("cs_chk_1", { ...session, payment_status: "unpaid" });
+    expect(await reconcileCheckouts(deps)).toEqual({ recorded: 0, pending: 1, failed: 0 });
+    expect(store.transactions.size).toBe(0);
   });
 });

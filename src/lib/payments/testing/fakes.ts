@@ -98,6 +98,11 @@ export class FakeStore implements PaymentStore {
     if (p.status === "pending" || p.status === "failed") Object.assign(p, { status: "pending", last_error: reason });
   }
   async markPayoutFailed(id: string, reason: string) { Object.assign(this.payout(id), { status: "failed", last_error: reason }); }
+  async listUnrecordedCheckoutSessions() {
+    const recorded = new Set([...this.transactions.values()].map((t) => t.checkout_session_id));
+    return [...this.checkouts.values()].filter((c) => !recorded.has(c.id) && c.status !== "expired" && c.status !== "failed")
+      .map((c) => `cs_${c.id}`);
+  }
   async hasRefund(id: string) { return this.refunds.some((r) => r.stripeRefundId === id); }
   async recordRefund(i: RecordRefundInput) {
     if (await this.hasRefund(i.stripeRefundId)) return;
@@ -138,6 +143,12 @@ export class FakeStripe implements StripeGateway {
     const p = this.payments.get(id);
     if (!p) throw new Error("paiement inconnu");
     return { ...p };
+  }
+  sessions = new Map<string, unknown>();
+  async getCheckoutSession(id: string) {
+    const s = this.sessions.get(id);
+    if (!s) throw new Error("session inconnue");
+    return s;
   }
   async findTransfer(transferGroup: string, payoutId: string) {
     return this.transfers.find((t) => t.transferGroup === transferGroup && t.payoutId === payoutId)?.id ?? null;
