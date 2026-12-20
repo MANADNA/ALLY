@@ -6,6 +6,7 @@ import { APP_NAME } from "@/config/app";
 import { getCheckoutTargetByLink, getCheckoutTargetByRequest } from "@/lib/encashments/queries";
 import { getBaseUrl } from "@/lib/http/base-url";
 import { checkoutChoiceSchema, planCheckout } from "@/lib/payments/checkout";
+import { transferGroupFor } from "@/lib/payments/processing";
 import { getStripe } from "@/lib/stripe/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
@@ -48,6 +49,9 @@ export async function startCheckout(_prev: CheckoutState, form: FormData): Promi
     professional_contribution_cents: plan.split.professionalContributionCents, free_donation_cents: plan.split.freeDonationCents,
     platform_tip_cents: plan.split.platformTipCents, gross_cents: plan.split.grossCents, ngo_total_cents: plan.split.ngoTotalCents,
     professional_net_cents: plan.split.professionalNetCents, donor_email: choice.data.donorEmail || null,
+    // Réglages appliqués, figés avec le paiement (la transaction définitive ne relit jamais les réglages du moment).
+    commission_bps: plan.split.commissionBps, contribution_mode: plan.split.contributionMode,
+    stripe_fee_bearer: plan.split.stripeFeeBearer,
   }).select("id").single();
   if (error || !row) {
     console.error("[paiement] enregistrement", error?.code, error?.message);
@@ -68,9 +72,9 @@ export async function startCheckout(_prev: CheckoutState, form: FormData): Promi
       customer_email: choice.data.donorEmail || undefined,
       client_reference_id: row.id,
       metadata: { checkout_id: row.id },
-      // Les virements au pro et à l'ONG partiront de ce paiement (étape 5), regroupés sous cet identifiant.
+      // Les virements au pro et à l'ONG partent de ce paiement (webhook, étape 5), regroupés sous cet identifiant.
       payment_intent_data: {
-        transfer_group: `paiement_${row.id}`,
+        transfer_group: transferGroupFor(row.id),
         metadata: { checkout_id: row.id },
         description: `${payment.encashment.title} · ${payment.professional.public_name}`,
       },

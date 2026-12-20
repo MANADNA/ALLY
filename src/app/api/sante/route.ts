@@ -3,6 +3,7 @@ import { describeSupabaseEnv } from "@/lib/supabase/diagnostic";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { keyKind } from "@/lib/supabase/key-kind";
 import { checkStripeSecretKey } from "@/lib/stripe/mode";
+import { webhookSecrets } from "@/lib/stripe/webhook";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
 /**
@@ -17,6 +18,8 @@ export async function GET() {
     type_cle_service: keyKind(process.env.SUPABASE_SERVICE_ROLE_KEY),
     stripe_cle_secrete: describeStripeSecret(),
     stripe_cle_publique: describeStripePublishable(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY),
+    stripe_webhook: webhookSecrets(process.env).length > 0 ? "ok" : "absent (STRIPE_WEBHOOK_SECRET)",
+    relance_virements: process.env.CRON_SECRET?.trim() ? "activée" : "désactivée (CRON_SECRET facultatif)",
   };
   if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
     const { error } = await createSupabaseAdminClient()
@@ -54,6 +57,7 @@ async function checkSchema(): Promise<Record<string, string>> {
     etape_3_encaissements: await probe("payment_links", "public_id"),
     etape_4_stripe_20261215000000: await probe("professional_profiles", "stripe_transfers_active"),
     etape_4_sessions_de_paiement: await probe("checkout_sessions", "id"),
+    etape_5_webhook_20261220000000: await probe("refunds", "id"),
     associations_validees: error ? `erreur ${error.message}` : String(count ?? 0),
   };
 }
