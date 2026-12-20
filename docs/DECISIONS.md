@@ -62,6 +62,8 @@ Format : date — décision — statut. Les plus récentes en haut.
 - Les emails de connexion Supabase utilisent un lien `https://natisse.com/auth/callback?token_hash=…&type=email` (modèles « Magic Link » et « Confirm signup » modifiés dans Supabase). Ce lien fonctionne dans n'importe quel navigateur, même ouvert depuis l'application mail ou un autre appareil ; l'ancien lien par défaut ne marchait que dans le navigateur qui l'avait demandé.
 - Après connexion : retour à la page demandée (gardée 1 h dans un cookie), sinon **Mon compte**, qui affiche l'email connecté, ses rôles et des boutons vers ses espaces.
 - Un lien expiré ou déjà utilisé renvoie vers la connexion avec une explication, au lieu de l'accueil.
+- Le service d'email intégré de Supabase n'envoie que quelques emails par heure et interdit de modifier les modèles. On ajoute donc la **connexion par mot de passe** (facultative) : après une première connexion par lien, chacun peut créer son mot de passe dans Mon compte (8 à 72 caractères) et se connecter ensuite sans email. Le lien par email reste disponible.
+- Pour lever la limite d'envoi, brancher un service d'email (SMTP) dans Supabase : la boîte Hostinger de Natisse en attendant Resend (étape 6).
 
 ## Points encore ouverts
 - Encore ouverts, sans urgence : Tap to Pay (SumUp ou Stripe), cadre juridique des reçus fiscaux et reversements.
