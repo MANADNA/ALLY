@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import Link from "next/link";
+import { PROTECTED_AREAS, hasRole } from "@/lib/auth/roles";
 import { getSessionUser } from "@/lib/auth/session";
 
 const ROLE_LABELS: Record<string, string> = {
@@ -12,13 +14,26 @@ const ROLE_LABELS: Record<string, string> = {
 async function AccountDetails() {
   const user = await getSessionUser();
   if (!user) redirect("/connexion");
+  const areas = PROTECTED_AREAS.filter((a) => hasRole(user.roles, a.role));
   return (
+    <>
     <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
       <dt className="text-zinc-500">Email</dt>
       <dd>{user.email ?? "—"}</dd>
       <dt className="text-zinc-500">Rôles</dt>
       <dd>{user.roles.length ? user.roles.map((r) => ROLE_LABELS[r] ?? r).join(", ") : "Aucun rôle trouvé"}</dd>
     </dl>
+    <div className="mt-6 flex flex-col gap-2">
+      {areas.map((a) => (
+        <Link key={a.prefix} href={a.prefix} className="rounded-xl bg-brand-600 px-4 py-2.5 text-center font-semibold text-white hover:bg-brand-700">
+          {a.label}
+        </Link>
+      ))}
+      {!hasRole(user.roles, "professional") && (
+        <Link href="/devenir-pro" className="text-center underline">Créer mon espace professionnel</Link>
+      )}
+    </div>
+    </>
   );
 }
 

@@ -8,6 +8,15 @@ import { areaForPath } from "@/lib/auth/roles";
  * Le contrôle du RÔLE est fait côté serveur dans chaque espace (requireRole).
  */
 export async function proxy(request: NextRequest) {
+  // Si Supabase refuse l'adresse de retour demandée, il renvoie le lien vers l'accueil
+  // (Site URL) avec le code : on le fait suivre vers la page qui termine la connexion.
+  const { pathname, searchParams } = request.nextUrl;
+  if (pathname === "/" && (searchParams.has("code") || searchParams.has("token_hash"))) {
+    const callback = request.nextUrl.clone();
+    callback.pathname = "/auth/callback";
+    return NextResponse.redirect(callback);
+  }
+
   let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();

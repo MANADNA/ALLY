@@ -10,7 +10,7 @@ async function Form({ searchParams }: { searchParams: Promise<Record<string, str
     <>
       {erreur && (
         <p className="rounded-xl bg-danger-50 px-4 py-3 text-sm text-danger-700">
-          Ce lien de connexion n’est plus valable. Demandez-en un nouveau.
+          Ce lien de connexion n’est plus valable (expiré ou déjà utilisé). Demandez-en un nouveau et cliquez dessus une seule fois.
         </p>
       )}
       <LoginForm next={safeNextPath(Array.isArray(suite) ? suite[0] : suite)} />
