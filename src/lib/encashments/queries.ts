@@ -2,6 +2,8 @@ import "server-only";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth/session";
+import { refreshConnectStatus } from "@/lib/stripe/connect";
+import { canReceiveTransfers } from "@/lib/stripe/mode";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import type { EncashmentStatus } from "./schema";
 
@@ -132,6 +134,20 @@ export interface CheckoutTarget {
   paymentRequestId: string | null;
 }
 
+/**
+ * Le vendeur peut-il encaisser ? Si la base dit « non » alors qu'un compte Stripe existe,
+ * on relit l'état chez Stripe (inscription terminée depuis la dernière visite de /pro/paiements).
+ */
+async function sellerPaymentsOpen(professionalId: string, pro: {
+  stripe_account_id: string | null; stripe_details_submitted: boolean | null; stripe_transfers_active: boolean | null;
+}): Promise<boolean> {
+  if (!pro.stripe_account_id) return false;
+  if (pro.stripe_details_submitted && pro.stripe_transfers_active) return true;
+  const fresh = await refreshConnectStatus({ table: "professional_profiles", id: professionalId }, pro.stripe_account_id)
+    .catch((err: unknown) => { console.error("[paiement] état Stripe illisible :", err instanceof Error ? err.message : err); return null; });
+  return Boolean(fresh && canReceiveTransfers(fresh));
+}
+
 async function buildPublicPayment(encashmentId: string, linkId: string, request: { id: string; amount: number; expires: string } | null): Promise<CheckoutTarget | null> {
   const { data: enc, error: encError } = await db()
     .from("encashments")
@@ -170,7 +186,7 @@ async function buildPublicPayment(encashmentId: string, linkId: string, request:
     organizations: e.allow_customer_choice ? ordered : [byId.get(e.default_organization_id ?? "") ?? ordered[0]],
     requestAmountCents: request?.amount ?? null,
     requestExpiresAt: request?.expires ?? null,
-    paymentsOpen: Boolean(pro.stripe_account_id && pro.stripe_details_submitted && pro.stripe_transfers_active),
+    paymentsOpen: await sellerPaymentsOpen(e.professional_id, pro),
   };
   return { payment, encashmentId: e.id, professionalId: e.professional_id, paymentRequestId: request?.id ?? null };
 }
