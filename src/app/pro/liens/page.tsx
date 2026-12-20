@@ -46,7 +46,10 @@ export default function LinksPage() {
   return (
     <main className="flex max-w-4xl flex-col gap-5">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold">Liens de paiement</h1>
+        <div>
+          <h1 className="text-2xl font-extrabold">Liens de paiement</h1>
+          <p className="text-sm text-ink-500">Ouvrez un lien pour obtenir son QR code et le bouton à intégrer sur votre site.</p>
+        </div>
         <ButtonLink href="/pro/liens/nouveau">Créer un lien</ButtonLink>
       </div>
       <Suspense fallback={<p className="text-ink-500">Chargement…</p>}><List /></Suspense>
