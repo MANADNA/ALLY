@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkoutChoiceSchema, planCheckout, type CheckoutContext } from "./checkout";
+import { checkoutChoiceSchema, isMissingColumnError, planCheckout, settingsMatchDatabaseDefaults, type CheckoutContext } from "./checkout";
 
 const ORG = "11111111-1111-4111-8111-111111111111";
 const OTHER = "22222222-2222-4222-8222-222222222222";
@@ -41,4 +41,16 @@ describe("checkoutChoiceSchema", () => {
     expect(checkoutChoiceSchema.safeParse({ ...base, platformTipCents: "10001" }).success).toBe(false);
   });
   it("refuse un e-mail invalide", () => expect(checkoutChoiceSchema.safeParse({ ...base, donorEmail: "x@" }).success).toBe(false));
+});
+
+describe("compatibilité avant la migration de l'étape 5", () => {
+  it("reconnaît une colonne absente", () => {
+    expect(isMissingColumnError("PGRST204")).toBe(true);
+    expect(isMissingColumnError("42703")).toBe(true);
+    expect(isMissingColumnError("23505")).toBe(false);
+  });
+  it("n'enregistre sans les réglages que s'ils valent les valeurs par défaut de la base", () => {
+    expect(settingsMatchDatabaseDefaults({ commission_bps: 0, contribution_mode: "deducted_from_professional", stripe_fee_bearer: "platform" })).toBe(true);
+    expect(settingsMatchDatabaseDefaults({ commission_bps: 300, contribution_mode: "deducted_from_professional", stripe_fee_bearer: "platform" })).toBe(false);
+  });
 });
