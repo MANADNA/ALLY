@@ -2,6 +2,12 @@
 
 Format : date — décision — statut. Les plus récentes en haut.
 
+## 20 déc. 2026 — Décidé
+- **Nom définitif : Natisse** (écrit « Natisse », domaine principal **natisse.com** ; natisse.fr et natisse.online aussi réservés). Remplace le nom provisoire ALLY, abandonné à cause de la marque européenne Ally Financial et du .com déjà pris. Nom voulu universel, pour une ambition internationale (la Guadeloupe n'est que le marché test).
+  - Le nom reste centralisé dans `APP_NAME` (`src/config/app.ts`), jamais en dur.
+  - Inchangés pour l'instant (sans effet pour les utilisateurs) : nom du dépôt GitHub, projet Supabase, adresse Vercel `ally-lyart.vercel.app`. Le domaine natisse.com sera relié à Vercel dans une prochaine étape.
+  - Dans les entrées plus anciennes ci-dessous, « ALLY » désigne Natisse.
+
 ## 12 déc. 2026 — Décidé
 - **Trois tableaux de bord en V1, d'après les visuels d'Arthur** : Professionnel (artistes et commerçants), ONG, et **Particulier** (donateur, compte léger). Leurs menus, chiffres clés et fonctions sont listés dans `docs/PLAN.md` (étapes 7, 8 et 8b). Nouveautés par rapport à la spécification : pages « Projets » et « Impact » pour les ONG, actualités des projets pour les donateurs, tableau de bord Particulier complet.
 - **Tableau de bord Entreprise (RSE) retiré.**

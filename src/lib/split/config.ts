@@ -23,11 +23,11 @@ export interface SplitPolicy {
 
 export const DEFAULT_SPLIT_POLICY: SplitPolicy = {
   commissionBpsByType: {
-    // [Décidé] 12 déc. 2026 : pas de commission, ALLY est financée par la contribution
+    // [Décidé] 12 déc. 2026 : pas de commission, la plateforme est financée par la contribution
     // volontaire du client (modèle « pourboire »). Remplace la décision des 3 %.
     artist: 0,
     merchant: 0,
   },
   contributionMode: "deducted_from_professional", // [Décidé] 12 déc. 2026
-  stripeFeeBearer: "platform", // [Décidé] 12 déc. 2026 : ALLY paie les frais sur sa commission
+  stripeFeeBearer: "platform", // [Décidé] 12 déc. 2026 : la plateforme paie les frais sur sa commission
 };
