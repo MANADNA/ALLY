@@ -43,28 +43,28 @@ export function PaymentPreview({ payment, presets, appName, source, publicId }: 
   }, [payment.professional.kind, priceCents, e.ngo_share_bps, e.contribution_cents, freeDonationCents, tip]);
 
   const chip = (active: boolean) =>
-    `min-h-11 rounded-full border-[1.5px] border-ink-900 px-4 py-2 text-sm font-semibold text-ink-900 transition active:scale-[0.97] ${active ? "bg-citron" : "bg-white hover:bg-citron/50"}`;
+    `min-h-11 rounded-xl border-[1.5px] px-4 py-2 text-sm font-semibold transition active:scale-[0.97] ${active ? "border-ink-900 bg-ink-900 text-cream" : "border-line bg-white text-ink-900 hover:border-ink-900"}`;
 
   return (
     <div className="flex flex-col gap-4">
       <Card className="flex flex-col gap-2">
         <p className="label-mono">Vous payez chez</p>
-        <p className="-mt-1 text-3xl font-semibold tracking-[-0.04em]">{payment.professional.public_name}</p>
+        <p className="font-heading -mt-1 text-3xl font-extrabold">{payment.professional.public_name}</p>
         <h1 className="text-lg font-semibold text-ink-700">{e.title}</h1>
-        <p className="num-display text-7xl text-ink-900">{formatCents(priceCents)}</p>
+        <p className="num-display text-6xl text-ink-900">{formatCents(priceCents)}</p>
         {e.description && <p className="text-sm text-ink-700">{e.description}</p>}
-        <div className="mt-2 rounded-2xl bg-citron px-4 py-3 text-sm text-ink-900">
+        <div className="mt-2 rounded-xl bg-brand-50 px-4 py-3 text-sm text-ink-900">
           ♥ {e.cause ? <>Soutient : <b>{e.cause}</b>. </> : null}
           Le vendeur reverse <b>{formatBps(e.ngo_share_bps)}</b>{e.contribution_cents > 0 && <> + <b>{formatCents(e.contribution_cents)}</b></>} à l’association.
         </div>
-        {e.message && <p className="accent-serif text-xl text-ink-700">« {e.message} »</p>}
+        {e.message && <p className="accent-serif text-2xl">« {e.message} »</p>}
       </Card>
 
       {payment.organizations.length > 1 && (
         <Card className="flex flex-col gap-2">
           <p className="font-bold">Choisissez l’association</p>
           {payment.organizations.map((o) => (
-            <label key={o.id} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border-[1.5px] border-ink-900/15 px-3 py-2.5 has-[:checked]:border-ink-900 has-[:checked]:bg-citron">
+            <label key={o.id} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-[1.5px] border-line px-3 py-2.5 has-[:checked]:border-ink-900 has-[:checked]:bg-brand-50">
               <input type="radio" name="org" checked={orgId === o.id} onChange={() => setOrgId(o.id)} className="accent-brand-600" />
               <span className="flex-1 text-sm font-semibold">{o.name}</span>
               <a href={`/associations/${o.slug}`} target="_blank" className="text-sm text-brand-600 underline">Fiche</a>
@@ -84,7 +84,7 @@ export function PaymentPreview({ payment, presets, appName, source, publicId }: 
           ))}
           <button type="button" className={chip(!custom && donation === 0)} onClick={() => { setDonation(0); setCustom(""); }}>Non merci</button>
           <input value={custom} onChange={(ev) => setCustom(ev.target.value)} inputMode="decimal" placeholder="Autre montant"
-            aria-label="Autre montant de don" className="min-h-11 w-40 rounded-full border-[1.5px] border-ink-900/30 bg-white px-4 py-2 text-sm outline-none focus:border-brand-600" />
+            aria-label="Autre montant de don" className="min-h-11 w-40 rounded-xl border-[1.5px] border-line bg-white px-4 py-2 text-sm outline-none focus:border-brand-600" />
         </div>
       </Card>
 
@@ -111,7 +111,7 @@ export function PaymentPreview({ payment, presets, appName, source, publicId }: 
           <label className="flex flex-col gap-1 text-sm">
             <span className="font-semibold">E-mail (facultatif)</span>
             <input type="email" name="donorEmail" value={email} onChange={(ev) => setEmail(ev.target.value)} placeholder="Pour recevoir votre reçu"
-              className="min-h-12 rounded-2xl border-[1.5px] border-ink-900/30 bg-white px-4 py-2.5 outline-none focus:border-brand-600" />
+              className="min-h-12 rounded-xl border-[1.5px] border-line bg-white px-4 py-2.5 outline-none focus:border-brand-600" />
           </label>
           <button type="submit" disabled={!split || !payment.paymentsOpen || pending}
             className={buttonClass("primary", "min-h-14 w-full text-lg")}>

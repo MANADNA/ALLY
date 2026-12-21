@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 export function Card({ className = "", ...props }: ComponentProps<"div">) {
   return (
     <div
-      className={`rounded-[var(--radius-card)] border-[1.5px] border-ink-900/10 bg-white p-5 ${className}`}
+      className={`rounded-[var(--radius-card)] border-[1.5px] border-line bg-white p-5 ${className}`}
       {...props}
     />
   );

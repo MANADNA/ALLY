@@ -14,10 +14,10 @@ export function SplitSummary({ split, priceLabel = "Prix", organizationName, sho
   const tipW = tenths(split.platformTipCents);
   return (
     <div className="flex flex-col gap-3 text-sm">
-      <div aria-hidden="true" className="flex h-10 overflow-hidden rounded-xl border-[1.5px] border-ink-900">
+      <div aria-hidden="true" className="flex h-3 overflow-hidden rounded-full bg-surface">
         <div className="grow-x bg-ink-900 transition-[width] duration-700" style={{ width: `${(1000 - ngoW - tipW) / 10}%` }} />
-        <div className="grow-x border-l-[1.5px] border-ink-900 bg-citron transition-[width] duration-700" style={{ width: `${ngoW / 10}%` }} />
-        {tipW > 0 && <div className="grow-x border-l-[1.5px] border-ink-900 bg-brand-300 transition-[width] duration-700" style={{ width: `${tipW / 10}%` }} />}
+        <div className="grow-x bg-brand-600 transition-[width] duration-700" style={{ width: `${ngoW / 10}%` }} />
+        {tipW > 0 && <div className="grow-x bg-sky transition-[width] duration-700" style={{ width: `${tipW / 10}%` }} />}
       </div>
       <dl className="flex flex-col gap-1.5">
         {rows.map(([label, cents]) => (
@@ -27,9 +27,9 @@ export function SplitSummary({ split, priceLabel = "Prix", organizationName, sho
           <dt className="font-semibold">Total payé</dt><dd className="font-bold">{formatCents(split.grossCents)}</dd>
         </div>
       </dl>
-      <div className="rounded-xl bg-citron px-3 py-2.5">
+      <div className="rounded-xl bg-brand-50 px-3 py-2.5">
         <div className="flex justify-between font-bold text-ink-900">
-          <span>♥ Reversé à {organizationName ?? "l’association"}</span><span>{formatCents(split.ngoTotalCents)}</span>
+          <span className="text-brand-700">♥ Reversé à {organizationName ?? "l’association"}</span><span>{formatCents(split.ngoTotalCents)}</span>
         </div>
         <ul className="mt-1 text-sm text-ink-700">
           {split.ngoShareCents > 0 && <li>{formatBps(split.ngoShareBps)} du prix de vente : {formatCents(split.ngoShareCents)}</li>}
@@ -38,7 +38,7 @@ export function SplitSummary({ split, priceLabel = "Prix", organizationName, sho
         </ul>
       </div>
       {showSellerNet && (
-        <div className="flex justify-between rounded-xl border-[1.5px] border-ink-900 px-3 py-2.5 font-bold">
+        <div className="flex justify-between rounded-xl bg-surface px-3 py-2.5 font-bold">
           <span>Vous recevez</span><span>{formatCents(split.professionalNetCents)}</span>
         </div>
       )}

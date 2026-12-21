@@ -159,6 +159,15 @@ Format : date — décision — statut. Les plus récentes en haut.
 - **Lisibilité d'abord** (demande d'Arthur) : petits textes agrandis partout (14 px minimum, 16 px pour le texte courant) et gris plus foncés.
 - Boutons en pilule ; la flèche glisse au survol ; liens discrets entre parenthèses qui s'écartent ; barre animée qui montre le partage commerçant / association au paiement ; écran « merci » vert citron avec un cœur qui bat. Toutes les animations s'arrêtent si l'appareil demande moins d'animations.
 
+## Nouveau style « Commerce de quartier » (21 déc. 2026)
+
+- [Décidé] Arthur n'était pas convaincu par « Lagon ». Nouvelle consigne : faire penser à une institution sérieuse qui gère des paiements et des dons (inspiration microdon.org et SumUp), avec une touche d'humanité et d'imperfection. Sur deux maquettes, il a choisi la B « Commerce de quartier », puis validé sa version « B expliqué », qui reprend ses visuels.
+- Style : fond blanc cassé et beige, encre presque noire, boutons noirs aux coins doux (bleu Natisse au survol), titres Inter Tight très gras, texte Inter, quelques notes manuscrites bleues (Caveat). Le grain de papier, les étiquettes « machine à écrire » et les grands chiffres condensés de « Lagon » sont retirés.
+- Accueil : le principe en une phrase, trois étapes (créer le lien, le partager, le client paie), deux exemples concrets à cliquer (artiste en ligne, coiffeuse en magasin avec QR code), un espace par profil, les tarifs. Les montants des exemples sont calculés par la vraie logique de répartition.
+- Volontairement absent, parce que nous ne le ferons pas pour l'instant : espace Entreprise (RSE), frais de plateforme de 10 %, application mobile.
+- [Ouvert] Tap to Pay : Arthur aimerait le garder un jour. Il demande une application mobile Natisse (Stripe Terminal) : l'appli Stripe seule verserait tout au commerçant, sans la part de l'association. En attendant, le QR code fait le même travail en magasin.
+- Le tarif des commerçants n'est pas affiché tant qu'il n'est pas décidé (« Sans abonnement », tarif affiché avant l'inscription).
+
 ## Points encore ouverts
 - Encore ouverts, sans urgence : Tap to Pay (SumUp ou Stripe), cadre juridique des reçus fiscaux et reversements.
 
