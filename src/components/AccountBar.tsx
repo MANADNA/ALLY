@@ -8,7 +8,12 @@ import { signOut } from "@/app/deconnexion/actions";
 async function AccountStatus() {
   const user = await getSessionUser();
   if (!user) {
-    return <Link href="/connexion" className={buttonClass("primary")}>Connexion</Link>;
+    return (
+      <div className="flex items-center gap-2">
+        <Link href="/connexion" className={buttonClass("secondary", "min-h-11 whitespace-nowrap")}>Se connecter</Link>
+        <span className="hidden sm:block"><Link href="/bienvenue" className={buttonClass("primary", "min-h-11 whitespace-nowrap")}>Créer mon compte</Link></span>
+      </div>
+    );
   }
   return (
     <div className="flex items-center gap-3">
@@ -23,14 +28,22 @@ async function AccountStatus() {
   );
 }
 
-/** Barre du haut : nom de l’application, compte connecté et déconnexion. */
+const NAV = [
+  { href: "/#etapes", label: "Comment ça marche" },
+  { href: "/associations", label: "Associations" },
+  { href: "/#exemples", label: "Exemples" },
+  { href: "/#prix", label: "Tarifs" },
+];
+
+/** Barre du haut : logo, quelques liens, compte connecté et déconnexion. */
 export function AccountBar() {
   return (
-    <header className="flex items-center justify-between gap-4 border-b-[1.5px] border-ink-900 bg-cream px-4 py-3 text-sm sm:px-8 print:hidden">
-      <div className="flex items-center gap-6">
-        <Link href="/" aria-label="Accueil"><Logo size="sm" /></Link>
-        <Link href="/associations" className="label-mono hidden text-ink-900 hover:text-brand-600 sm:inline">[ Associations ]</Link>
-        <Link href="/pro" className="label-mono hidden text-ink-900 hover:text-brand-600 sm:inline">[ Espace pro ]</Link>
+    <header className="flex items-center justify-between gap-4 bg-cream px-4 py-3 text-sm sm:px-8 print:hidden">
+      <div className="flex items-center gap-8">
+        <Link href="/" aria-label="Accueil"><Logo size="md" /></Link>
+        <nav aria-label="Menu principal" className="hidden gap-6 font-medium text-ink-900 lg:flex">
+          {NAV.map((n) => <Link key={n.href} href={n.href} className="hover:text-brand-600">{n.label}</Link>)}
+        </nav>
       </div>
       <Suspense fallback={<span className="text-ink-300">…</span>}>
         <AccountStatus />

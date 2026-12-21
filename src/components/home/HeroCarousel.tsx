@@ -29,7 +29,7 @@ export function HeroCarousel({ photos }: { photos: HomePhoto[] }) {
           className={`object-cover transition-opacity duration-1000 ${i === index ? "opacity-100" : "opacity-0"}`} />
       ))}
       <p aria-live="polite" className="label-mono absolute bottom-4 left-4 right-4 rounded-2xl bg-cream px-4 py-3 text-ink-900">
-        [ {current.caption} ]
+        {current.caption}
       </p>
       {photos.length > 1 && (
         <div className="absolute right-4 top-4 flex gap-2 rounded-full bg-ink-900/40 px-3 py-2">

@@ -1,20 +1,15 @@
 import type { Metadata } from "next";
 import { APP_NAME } from "@/config/app";
-import { IBM_Plex_Mono, Instrument_Serif, Plus_Jakarta_Sans, Vina_Sans } from "next/font/google";
+import { Caveat, Inter, Inter_Tight } from "next/font/google";
 import "./globals.css";
 import { AccountBar } from "@/components/AccountBar";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
-  subsets: ["latin"],
-});
-
-/* Style « Lagon » : italique pour un ou deux mots chaleureux, machine à écrire pour les étiquettes,
-   lettres condensées pour les grands chiffres uniquement. */
-const serif = Instrument_Serif({ variable: "--font-instrument", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
-const mono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "500"] });
-const display = Vina_Sans({ variable: "--font-vina", subsets: ["latin"], weight: "400" });
+/* Style « Commerce de quartier » : Inter pour lire, Inter Tight pour les titres,
+   Caveat pour quelques notes manuscrites. */
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const interTight = Inter_Tight({ variable: "--font-inter-tight", subsets: ["latin"], weight: ["600", "700", "800"] });
+const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"], weight: ["600", "700"] });
 
 export const metadata: Metadata = {
   title: APP_NAME,
@@ -25,7 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="fr"
-      className={`${jakarta.variable} ${serif.variable} ${mono.variable} ${display.variable} h-full antialiased`}
+      className={`${inter.variable} ${interTight.variable} ${caveat.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <AccountBar />

@@ -39,16 +39,16 @@ async function Receipt({ searchParams }: { searchParams: Promise<{ session?: str
   }
   const r = row as unknown as { organization: { name: string; tax_receipt_status: string } | null; professional: { public_name: string } | null; gross_cents: number; ngo_total_cents: number; free_donation_cents: number; platform_tip_cents: number };
   return (
-    <Card className="flex flex-col items-center gap-4 border-ink-900 bg-citron p-8 text-center">
-      <span className="label-mono self-start">[ {paid ? "Paiement réussi" : "Confirmation en cours"} ]</span>
+    <Card className="flex flex-col items-center gap-4 p-8 text-center">
+      <span className="label-mono self-start">{paid ? "Paiement réussi" : "Confirmation en cours"}</span>
       {paid
-        ? <svg viewBox="0 0 24 24" aria-hidden="true" className="h-24 w-24"><path className="beat fill-ink-900" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
+        ? <svg viewBox="0 0 24 24" aria-hidden="true" className="h-24 w-24"><path className="beat fill-brand-600" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
         : <div aria-hidden="true" className="text-4xl">…</div>}
-      <h1 className="accent-serif text-6xl leading-none">{paid ? "merci." : "un instant…"}</h1>
+      <h1 className="accent-serif text-7xl leading-none">{paid ? "merci !" : "un instant…"}</h1>
       <p className="text-lg text-ink-900">
         Vous avez payé <b>{formatCents(r.gross_cents)}</b> à {r.professional?.public_name}. Grâce à vous, l’association reçoit
       </p>
-      <p className="num-display text-7xl">+ {formatCents(r.ngo_total_cents)}</p>
+      <p className="num-display text-6xl text-brand-600">+ {formatCents(r.ngo_total_cents)}</p>
       <p className="font-semibold">{r.organization?.name}</p>
       {paid && r.free_donation_cents > 0 && r.organization?.tax_receipt_status === "eligible" && (
         <p className="text-sm text-ink-700">

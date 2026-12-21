@@ -1,41 +1,43 @@
 @import "tailwindcss";
 
 /*
- * Identité visuelle « Lagon » (choisie par Arthur le 21/12/2026, voir docs/DECISIONS.md) :
- * fond crème, encre presque noire, bleu Natisse pour agir, vert citron pour la mise en avant.
- * Mélange du caractère rétro de journey-digital.com et de la lisibilité de zapier.com.
+ * Identité visuelle « Commerce de quartier » (maquette B, choisie par Arthur le 21/12/2026, voir docs/DECISIONS.md) :
+ * sérieuse comme une institution de paiement (esprit SumUp), avec une touche humaine :
+ * photos, notes manuscrites en bleu, fond blanc cassé et beige, boutons noirs.
  */
 @theme {
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #dbe4ff;
+  --color-brand-50: #eef3ff;
+  --color-brand-100: #dce6ff;
   --color-brand-200: #bccdff;
-  --color-brand-300: #8eacff;
+  --color-brand-300: #9db8ff;
   --color-brand-400: #5a84fb;
   --color-brand-500: #2f63f2;
   --color-brand-600: #1f4fe0;
   --color-brand-700: #1a3fb8;
   --color-brand-800: #1a3592;
-  /* Encre : foncée partout pour que les petites phrases restent lisibles. */
-  --color-ink-900: #14161f;
-  --color-ink-700: #2a2d3a;
-  --color-ink-500: #464a5a;
-  --color-ink-300: #8e92a3;
-  --color-cream: #faf6ec;
-  --color-surface: #f3eee1;
-  --color-citron: #d9f56b;
+  /* Encre chaude, foncée partout pour que les petites phrases restent lisibles. */
+  --color-ink-900: #1e1c1c;
+  --color-ink-700: #3f3a3a;
+  --color-ink-500: #5e5757;
+  --color-ink-300: #8a8380;
+  --color-line: #e3e2d6;
+  --color-cream: #fbfbf9;
+  --color-surface: #f0efe8;
+  /* Mise en avant douce (ancien « citron ») : un bleu ciel très clair. */
+  --color-citron: #dce6ff;
+  --color-sky: #9db8ff;
   --color-success-50: #ecfdf3;
   --color-success-600: #127a3a;
   --color-warning-50: #fff8e6;
   --color-warning-700: #8a4b05;
   --color-danger-50: #fef2f2;
   --color-danger-700: #b42318;
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-instrument), Georgia, serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
-  --font-display: var(--font-vina), Impact, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-inter-tight), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-hand: var(--font-caveat), cursive;
   /* Tailles de texte agrandies : les petites phrases doivent être faciles à lire. */
   --text-xs: 0.875rem;
-  --text-xs--line-height: 1.35;
+  --text-xs--line-height: 1.4;
   --text-sm: 1rem;
   --text-sm--line-height: 1.5;
   --text-base: 1.0625rem;
@@ -50,63 +52,52 @@ body {
   color: var(--color-ink-900);
   font-family: var(--font-sans);
 }
-
-/* Léger grain de papier, pour l'aspect rétro. Invisible à l'impression. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  opacity: 0.07;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-}
 @media print {
   body { background: #fff; }
-  body::before { display: none; }
 }
 
-/* Étiquettes « machine à écrire » : ( 01 ) CLIENT, [ TICKET ]… */
+/* Titres : serrés et très gras, comme une enseigne. */
+h1, h2, h3, .font-heading {
+  font-family: var(--font-heading);
+  letter-spacing: -0.035em;
+}
+h1, h2 { font-weight: 800; }
+
+/* Petite étiquette au-dessus d'un bloc (ex. « Le ticket », « Étape 1 »). */
 .label-mono {
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-ink-700);
 }
-/* Un ou deux mots en italique, pour la chaleur. */
-.accent-serif {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-}
-/* Grands chiffres condensés (montants, impact). Jamais pour des phrases. */
-.num-display {
-  font-family: var(--font-display);
-  font-weight: 400;
-  line-height: 0.9;
+/* Note manuscrite bleue : la touche humaine. Un ou deux mots, pas plus. */
+.accent-serif, .hand {
+  font-family: var(--font-hand);
+  font-weight: 700;
+  color: var(--color-brand-600);
   letter-spacing: 0;
 }
+/* Grands chiffres (montants, impact). */
+.num-display {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  word-spacing: 0.12em;
+}
 
-/* Flèche qui glisse et parenthèses qui s'écartent au survol. */
-.btn-arrow, .bracket-l, .bracket-r {
+/* Flèche qui glisse au survol. */
+.btn-arrow {
   display: inline-block;
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .group:hover .btn-arrow { transform: translateX(5px); }
-.group:hover .bracket-l { transform: translateX(-6px); }
-.group:hover .bracket-r { transform: translateX(6px); }
 
 /* Apparition douce des blocs. */
 @keyframes rise {
   from { opacity: 0; transform: translateY(24px); }
 }
 .rise { animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-
-/* Badge qui tourne lentement. */
-@keyframes spin-slow { to { transform: rotate(360deg); } }
-.spin-slow { animation: spin-slow 18s linear infinite; }
 
 /* Barre de partage qui se remplit. */
 @keyframes grow-x { from { transform: scaleX(0); } }
@@ -122,8 +113,8 @@ body::before {
 .beat { animation: beat 1.6s ease-in-out infinite; transform-origin: center; }
 
 @media (prefers-reduced-motion: reduce) {
-  .rise, .spin-slow, .grow-x, .beat { animation: none; }
-  .btn-arrow, .bracket-l, .bracket-r { transition: none; }
+  .rise, .grow-x, .beat { animation: none; }
+  .btn-arrow { transition: none; }
 }
 
 /* Bandeau défilant des associations (page d'accueil). */
