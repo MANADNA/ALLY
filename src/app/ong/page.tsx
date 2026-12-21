@@ -13,8 +13,8 @@ import { requireOrganizationMember } from "@/lib/organizations/membership";
 import { getMyOrganization } from "@/lib/organizations/queries";
 import { Loading, NoOrganization, PageHeader, StatusBanners } from "./_components/Shared";
 
-/** Nombre de dons affichés sur la page ; les plus anciens restent dans l’export CSV. */
-const LIST_LIMIT = 30;
+/** Dons affichés d’abord ; « Voir tous les dons » affiche la liste complète. */
+const LIST_LIMIT = 10;
 
 type View = "semaine" | "mois";
 
@@ -22,7 +22,7 @@ type View = "semaine" | "mois";
  * Page unique de l’espace association : le total, une statistique par semaine ou par mois,
  * et la liste des dons reçus. Le reste (fiche, paiements) est dans le menu.
  */
-async function Home({ view }: { view: View }) {
+async function Home({ view, all }: { view: View; all: boolean }) {
   const { user, org } = await requireOrganizationMember();
   if (!org) return <NoOrganization />;
   const [contributions, stripe] = await Promise.all([listOrganizationContributions(org.id), getMyOrganization(user.id)]);
@@ -39,7 +39,7 @@ async function Home({ view }: { view: View }) {
       </PageHeader>
       <StatusBanners org={org} paymentsReady={paymentsReady} />
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 [&>*:first-child]:col-span-2 sm:[&>*:first-child]:col-span-1">
         <Kpi icon={Icons.heart} value={formatCents(totals.ngoTotalCents)} label="Total reçu" />
         <Kpi icon={Icons.calendar} value={formatCents(weeks[weeks.length - 1].cents)} label="Cette semaine" />
         <Kpi icon={Icons.calendar} value={formatCents(months[months.length - 1].cents)} label="Ce mois-ci" />
@@ -49,8 +49,8 @@ async function Home({ view }: { view: View }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-bold">Dons reçus</h2>
           <nav aria-label="Période" className="flex rounded-full bg-brand-50 p-1 text-sm font-semibold">
-            <PeriodLink href="/ong" active={view === "semaine"}>Par semaine</PeriodLink>
-            <PeriodLink href="/ong?vue=mois" active={view === "mois"}>Par mois</PeriodLink>
+            <PeriodLink href={all ? "/ong?tous=1" : "/ong"} active={view === "semaine"}>Par semaine</PeriodLink>
+            <PeriodLink href={all ? "/ong?vue=mois&tous=1" : "/ong?vue=mois"} active={view === "mois"}>Par mois</PeriodLink>
           </nav>
         </div>
         {view === "semaine"
@@ -69,11 +69,14 @@ async function Home({ view }: { view: View }) {
           </EmptyState>
         ) : (
           <>
-            <ContributionTable items={contributions.slice(0, LIST_LIMIT)} view="ong" />
-            <p className="text-xs text-ink-500">
-              {contributions.length > LIST_LIMIT && <>Les {LIST_LIMIT} derniers dons sont affichés ; tous sont dans le fichier à télécharger. </>}
-              Les donateurs restent anonymes.
-            </p>
+            <ContributionTable items={all ? contributions : contributions.slice(0, LIST_LIMIT)} view="ong" />
+            {!all && contributions.length > LIST_LIMIT && (
+              <Link href={view === "mois" ? "/ong?vue=mois&tous=1" : "/ong?tous=1"} scroll={false}
+                className="self-center text-sm font-semibold text-brand-600 hover:text-brand-700">
+                Voir tous les dons ({contributions.length})
+              </Link>
+            )}
+            <p className="text-xs text-ink-500">Les donateurs restent anonymes.</p>
           </>
         )}
       </section>
@@ -92,7 +95,7 @@ function PeriodLink({ href, active, children }: { href: string; active: boolean;
 
 async function HomeWithView({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
-  return <Home view={sp.vue === "mois" ? "mois" : "semaine"} />;
+  return <Home view={sp.vue === "mois" ? "mois" : "semaine"} all={sp.tous === "1"} />;
 }
 
 export default function OngHome({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
