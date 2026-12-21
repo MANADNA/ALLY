@@ -1,38 +1,129 @@
 @import "tailwindcss";
 
 /*
- * Identité visuelle (d'après les images d'inspiration) :
- * bleu vif sur fond blanc, bleu nuit pour le texte, cartes arrondies et aérées.
+ * Identité visuelle « Lagon » (choisie par Arthur le 21/12/2026, voir docs/DECISIONS.md) :
+ * fond crème, encre presque noire, bleu Natisse pour agir, vert citron pour la mise en avant.
+ * Mélange du caractère rétro de journey-digital.com et de la lisibilité de zapier.com.
  */
 @theme {
-  --color-brand-50: #eef4ff;
-  --color-brand-100: #dbe6ff;
-  --color-brand-200: #bcd0ff;
-  --color-brand-300: #8eb0ff;
-  --color-brand-400: #5a86fb;
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #dbe4ff;
+  --color-brand-200: #bccdff;
+  --color-brand-300: #8eacff;
+  --color-brand-400: #5a84fb;
   --color-brand-500: #2f63f2;
   --color-brand-600: #1f4fe0;
   --color-brand-700: #1a3fb8;
   --color-brand-800: #1a3592;
-  --color-ink-900: #0b1b4a;
-  --color-ink-700: #2b3a67;
-  --color-ink-500: #5b6890;
-  --color-ink-300: #a3adc8;
-  --color-surface: #f6f8fe;
+  /* Encre : foncée partout pour que les petites phrases restent lisibles. */
+  --color-ink-900: #14161f;
+  --color-ink-700: #2a2d3a;
+  --color-ink-500: #464a5a;
+  --color-ink-300: #8e92a3;
+  --color-cream: #faf6ec;
+  --color-surface: #f3eee1;
+  --color-citron: #d9f56b;
   --color-success-50: #ecfdf3;
-  --color-success-600: #15a34a;
+  --color-success-600: #127a3a;
   --color-warning-50: #fff8e6;
-  --color-warning-700: #a15c07;
+  --color-warning-700: #8a4b05;
   --color-danger-50: #fef2f2;
   --color-danger-700: #b42318;
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --radius-card: 1.25rem;
+  --font-serif: var(--font-instrument), Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-display: var(--font-vina), Impact, sans-serif;
+  /* Tailles de texte agrandies : les petites phrases doivent être faciles à lire. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.35;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.55;
+  --radius-card: 1.5rem;
 }
 
 body {
-  background: #ffffff;
+  background: var(--color-cream);
   color: var(--color-ink-900);
   font-family: var(--font-sans);
+}
+
+/* Léger grain de papier, pour l'aspect rétro. Invisible à l'impression. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+@media print {
+  body { background: #fff; }
+  body::before { display: none; }
+}
+
+/* Étiquettes « machine à écrire » : ( 01 ) CLIENT, [ TICKET ]… */
+.label-mono {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* Un ou deux mots en italique, pour la chaleur. */
+.accent-serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+/* Grands chiffres condensés (montants, impact). Jamais pour des phrases. */
+.num-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: 0;
+}
+
+/* Flèche qui glisse et parenthèses qui s'écartent au survol. */
+.btn-arrow, .bracket-l, .bracket-r {
+  display: inline-block;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.group:hover .btn-arrow { transform: translateX(5px); }
+.group:hover .bracket-l { transform: translateX(-6px); }
+.group:hover .bracket-r { transform: translateX(6px); }
+
+/* Apparition douce des blocs. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
+}
+.rise { animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* Badge qui tourne lentement. */
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.spin-slow { animation: spin-slow 18s linear infinite; }
+
+/* Barre de partage qui se remplit. */
+@keyframes grow-x { from { transform: scaleX(0); } }
+.grow-x { transform-origin: left; animation: grow-x 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* Cœur qui bat. */
+@keyframes beat {
+  0%, 100% { transform: scale(1); }
+  12% { transform: scale(1.15); }
+  24% { transform: scale(1); }
+  36% { transform: scale(1.08); }
+}
+.beat { animation: beat 1.6s ease-in-out infinite; transform-origin: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .spin-slow, .grow-x, .beat { animation: none; }
+  .btn-arrow, .bracket-l, .bracket-r { transition: none; }
 }
 
 /* Bandeau défilant des associations (page d'accueil). */

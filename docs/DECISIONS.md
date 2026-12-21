@@ -152,6 +152,13 @@ Format : date — décision — statut. Les plus récentes en haut.
 ## Logo provisoire (21 déc. 2026)
 - Logo d'Arthur (deux mains, bleu marine) en attendant le logo définitif : en-tête, icône d'onglet, affiches et QR codes. Le nom à côté reste tiré de `APP_NAME`. Fichiers : `public/logo-main.png`, `src/app/icon.png`, `src/lib/brand/logo-data.ts`.
 
+## Nouveau style « Lagon » (21 déc. 2026)
+- Choisi par Arthur parmi trois palettes (Lagon, Feuillage, Terre) : **fond crème, encre presque noire, bleu Natisse pour agir, vert citron pour mettre en avant**.
+- Inspiration : le caractère rétro-minimaliste de journey-digital.com (étiquettes façon machine à écrire, grands chiffres condensés, un mot en italique, grain de papier) mêlé à la lisibilité de zapier.com (grands titres clairs, une seule couleur d'action, boutons évidents).
+- Polices : Plus Jakarta Sans (texte et titres), Instrument Serif italique (un ou deux mots par page), IBM Plex Mono (étiquettes), Vina Sans (grands chiffres uniquement, jamais de phrases).
+- **Lisibilité d'abord** (demande d'Arthur) : petits textes agrandis partout (14 px minimum, 16 px pour le texte courant) et gris plus foncés.
+- Boutons en pilule ; la flèche glisse au survol ; liens discrets entre parenthèses qui s'écartent ; barre animée qui montre le partage commerçant / association au paiement ; écran « merci » vert citron avec un cœur qui bat. Toutes les animations s'arrêtent si l'appareil demande moins d'animations.
+
 ## Points encore ouverts
 - Encore ouverts, sans urgence : Tap to Pay (SumUp ou Stripe), cadre juridique des reçus fiscaux et reversements.
 
