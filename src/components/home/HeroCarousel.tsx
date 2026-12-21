@@ -5,7 +5,10 @@ import type { HomePhoto } from "@/config/accueil";
 
 const DELAY_MS = 6000;
 
-/** Diaporama plein écran en fondu. S'arrête si la personne préfère réduire les animations. */
+/**
+ * Photos de l'accueil, en fondu, dans une grande carte arrondie (style « Lagon »).
+ * Le parent fixe la taille. S'arrête si la personne préfère réduire les animations.
+ */
 export function HeroCarousel({ photos }: { photos: HomePhoto[] }) {
   const [index, setIndex] = useState(0);
 
@@ -22,19 +25,18 @@ export function HeroCarousel({ photos }: { photos: HomePhoto[] }) {
   return (
     <div className="absolute inset-0" aria-roledescription="diaporama">
       {photos.map((p, i) => (
-        <Image key={p.src} src={p.src} alt={p.alt} fill sizes="100vw" preload={i === 0}
+        <Image key={p.src} src={p.src} alt={p.alt} fill sizes="(min-width: 1024px) 40vw, 100vw" preload={i === 0}
           className={`object-cover transition-opacity duration-1000 ${i === index ? "opacity-100" : "opacity-0"}`} />
       ))}
-      <div className="absolute inset-0 bg-gradient-to-r from-ink-900/80 via-ink-900/45 to-ink-900/10" />
-      <p aria-live="polite" className="absolute bottom-6 left-4 hidden sm:block max-w-xs rounded-2xl bg-white/95 px-4 py-3 text-sm font-semibold text-ink-900 shadow-lg sm:left-8">
-        {current.caption}
+      <p aria-live="polite" className="label-mono absolute bottom-4 left-4 right-4 rounded-2xl bg-cream px-4 py-3 text-ink-900">
+        [ {current.caption} ]
       </p>
       {photos.length > 1 && (
-        <div className="absolute bottom-8 right-4 flex gap-2 sm:right-8">
+        <div className="absolute right-4 top-4 flex gap-2 rounded-full bg-ink-900/40 px-3 py-2">
           {photos.map((p, i) => (
             <button key={p.src} type="button" onClick={() => setIndex(i)} aria-label={`Photo ${i + 1}`}
               aria-current={i === index ? "true" : undefined}
-              className={`h-2.5 rounded-full transition-all ${i === index ? "w-6 bg-white" : "w-2.5 bg-white/60 hover:bg-white"}`} />
+              className={`h-2.5 rounded-full transition-all ${i === index ? "w-6 bg-cream" : "w-2.5 bg-cream/60 hover:bg-cream"}`} />
           ))}
         </div>
       )}
