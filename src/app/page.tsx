@@ -7,6 +7,7 @@ import { PartnersMarquee } from "@/components/home/PartnersMarquee";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { HOME_PHOTOS } from "@/config/accueil";
+import { SHOW_HOME_MAP } from "@/config/accueil-sections";
 import { APP_NAME } from "@/config/app";
 import { listMapPoints } from "@/lib/home/map";
 import { MAP_COLORS } from "@/lib/home/map-colors";
@@ -175,7 +176,7 @@ export default function Home() {
 
       <Suspense fallback={null}><Partners /></Suspense>
 
-      <Suspense fallback={null}><PartnersOnMap /></Suspense>
+      {SHOW_HOME_MAP && <Suspense fallback={null}><PartnersOnMap /></Suspense>}
 
       <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-14">
         <div className="text-center">
