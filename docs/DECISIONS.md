@@ -2,6 +2,13 @@
 
 Format : date — décision — statut. Les plus récentes en haut.
 
+## 21 déc. 2026 — Tableaux de bord simplifiés
+- Demande d'Arthur : une plateforme très simple, peu de clics, pas d'options en trop. Les menus passent de 6 entrées à 3 ou 4.
+- **Association** : une seule page principale « Mes dons » avec le total reçu, les montants de la semaine et du mois, un histogramme **par semaine** (8 semaines, du lundi au dimanche, heure de Paris) ou **par mois** (6 mois), la liste des 30 derniers dons et le téléchargement de tous les dons. Menu : Mes dons, Ma fiche, Paiements. Projets, résultats et preuves de reversement restent disponibles, repliés dans « Ma fiche » (« Plus d'options »). L'ancienne page « Dons reçus » renvoie vers « Mes dons ».
+- **Pro** : 4 chiffres (chiffre d'affaires, 30 derniers jours, ventes, reversé aux associations) et 2 actions (créer un lien, partager mes liens), puis les dernières ventes. Menu : Accueil, Mes liens, Ventes, Paramètres. Mon engagement et Impact sont accessibles depuis Paramètres.
+- **Particulier** : 3 chiffres (reversé grâce à lui, achats solidaires, associations soutenues), 2 actions (mes justificatifs, découvrir des associations), les 3 derniers achats et les causes soutenues. Menu : Accueil, Mes achats et justificatifs, Paramètres.
+- Aucune page supprimée : les pages retirées du menu gardent leur adresse. Le design viendra plus tard.
+
 ## 20 déc. 2026 — Textes juridiques (brouillons)
 - Premières versions en ligne : **CGU** (`/cgu`), **politique de confidentialité** (`/confidentialite`), **mentions légales** (`/mentions-legales`) et **charte des associations** (`/charte-ong`), avec liens dans un pied de page présent sur tout le site.
 - Chaque page affiche un bandeau « Brouillon, sans valeur juridique » ; les éléments à compléter (raison sociale, médiateur, délais…) sont écrits [entre crochets] et surlignés.

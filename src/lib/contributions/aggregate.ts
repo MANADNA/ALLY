@@ -97,11 +97,14 @@ export function groupContributions(list: Contribution[], by: "professional" | "e
   return [...map.values()].sort((a, b) => b.ngoTotalCents - a.ngoTotalCents || a.label.localeCompare(b.label, "fr"));
 }
 
-export interface MonthPoint {
-  month: string; // AAAA-MM
-  label: string; // « déc. »
+/** Un point d'histogramme : une période (mois ou semaine) et le montant reversé. */
+export interface SeriesPoint {
+  key: string; // AAAA-MM pour un mois, AAAA-MM-JJ (lundi) pour une semaine
+  label: string; // « déc. » ou « 14 déc. »
   cents: number;
 }
+
+export type MonthPoint = SeriesPoint;
 
 const MONTHS_FR = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 
@@ -113,15 +116,48 @@ export function monthlySeries(list: Contribution[], months: number, now: Date): 
     const total = y * 12 + (m - 1) - i;
     const year = Math.floor(total / 12);
     const month = (total % 12) + 1;
-    points.push({ month: `${year}-${String(month).padStart(2, "0")}`, label: MONTHS_FR[month - 1], cents: 0 });
+    points.push({ key: `${year}-${String(month).padStart(2, "0")}`, label: MONTHS_FR[month - 1], cents: 0 });
   }
-  const index = new Map(points.map((p, i) => [p.month, i]));
+  const index = new Map(points.map((p, i) => [p.key, i]));
   for (const c of list.filter(countsInTotals)) {
     const [cy, cm] = parisYearMonth(new Date(c.createdAt));
     const i = index.get(`${cy}-${String(cm).padStart(2, "0")}`);
     if (i !== undefined) points[i].cents += c.ngoTotalCents;
   }
   return points;
+}
+
+const DAY_MS = 86_400_000;
+
+/**
+ * Montant reversé aux associations, semaine par semaine (du lundi au dimanche, heure de Paris),
+ * sur les `weeks` dernières semaines, la semaine en cours comprise.
+ */
+export function weeklySeries(list: Contribution[], weeks: number, now: Date): SeriesPoint[] {
+  const today = parisDayNumber(now);
+  const weekday = (new Date(today * DAY_MS).getUTCDay() + 6) % 7; // 0 = lundi
+  const firstMonday = today - weekday - (weeks - 1) * 7;
+  const points: SeriesPoint[] = [];
+  for (let i = 0; i < weeks; i++) {
+    const monday = new Date((firstMonday + i * 7) * DAY_MS);
+    points.push({
+      key: monday.toISOString().slice(0, 10),
+      label: `${monday.getUTCDate()} ${MONTHS_FR[monday.getUTCMonth()]}`,
+      cents: 0,
+    });
+  }
+  for (const c of list.filter(countsInTotals)) {
+    const i = Math.floor((parisDayNumber(new Date(c.createdAt)) - firstMonday) / 7);
+    if (i >= 0 && i < weeks) points[i].cents += c.ngoTotalCents;
+  }
+  return points;
+}
+
+/** Numéro du jour calendaire à Paris (jours écoulés depuis le 1er janvier 1970). */
+function parisDayNumber(d: Date): number {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d);
+  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  return Math.round(Date.UTC(get("year"), get("month") - 1, get("day")) / DAY_MS);
 }
 
 function parisYearMonth(d: Date): [number, number] {

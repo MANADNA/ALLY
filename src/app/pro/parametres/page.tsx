@@ -44,6 +44,7 @@ async function Settings() {
           <h2 className="font-bold">Engagement</h2>
           <p className="text-sm text-ink-500">Association, part reversée et cause proposées par défaut.</p>
           <Link href="/pro/engagement" className={buttonClass("secondary")}>Régler mon engagement</Link>
+          <Link href="/pro/impact" className={buttonClass("ghost")}>Voir mon impact</Link>
         </Card>
         <Card className="flex flex-col gap-3">
           <h2 className="font-bold">Compte</h2>

@@ -2,14 +2,12 @@ import { Suspense } from "react";
 import { RoleGate } from "@/components/RoleGate";
 import { DashboardShell, type NavItem } from "@/components/layout/DashboardShell";
 
-// Menu des visuels validés : Accueil, Dons reçus, Projets, Impact, Preuves, Paramètres.
+// Menu réduit au strict nécessaire (simplicité voulue, voir DECISIONS) : les dons, la fiche, les paiements.
+// Projets, actualités et preuves de reversement restent accessibles depuis « Ma fiche », sans encombrer le menu.
 const NAV: NavItem[] = [
-  { href: "/ong", label: "Accueil", icon: "home" },
-  { href: "/ong/dons", label: "Dons reçus", icon: "heart" },
-  { href: "/ong/projets", label: "Projets", icon: "folder" },
-  { href: "/ong/impact", label: "Impact", icon: "star" },
-  { href: "/ong/preuves", label: "Preuves", icon: "doc" },
-  { href: "/ong/parametres", label: "Paramètres", icon: "settings" },
+  { href: "/ong", label: "Mes dons", icon: "heart" },
+  { href: "/ong/parametres", label: "Ma fiche", icon: "doc" },
+  { href: "/ong/paiements", label: "Paiements", icon: "card" },
 ];
 
 export default function Layout({ children }: { children: React.ReactNode }) {

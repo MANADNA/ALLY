@@ -2,14 +2,12 @@ import { Suspense } from "react";
 import { RoleGate } from "@/components/RoleGate";
 import { DashboardShell, type NavItem } from "@/components/layout/DashboardShell";
 
-// Menu des visuels validés : Accueil, Ventes, Liens de paiement, Mon engagement, Impact, Paramètres.
-// Le compte Stripe (/pro/paiements) est accessible depuis Paramètres et depuis l'accueil.
+// Menu réduit au strict nécessaire (simplicité voulue, voir DECISIONS).
+// Mon engagement, Impact et le compte Stripe restent accessibles depuis Paramètres.
 const NAV: NavItem[] = [
   { href: "/pro", label: "Accueil", icon: "home" },
+  { href: "/pro/liens", label: "Mes liens", icon: "link" },
   { href: "/pro/ventes", label: "Ventes", icon: "chart" },
-  { href: "/pro/liens", label: "Liens de paiement", icon: "link" },
-  { href: "/pro/engagement", label: "Mon engagement", icon: "heart" },
-  { href: "/pro/impact", label: "Impact", icon: "star" },
   { href: "/pro/parametres", label: "Paramètres", icon: "settings" },
 ];
 

@@ -19,7 +19,7 @@ export function StatusBanners({ org, paymentsReady }: { org: OrganizationProfile
       <Card className="border-warning-700/20 bg-warning-50">
         <p className="font-bold text-warning-700">Votre association est en cours de vérification</p>
         <p className="mt-1 text-sm text-ink-700">
-          Vous pouvez déjà préparer votre fiche, vos projets et vos actualités. Ils seront visibles du public dès la validation.
+          Vous pouvez déjà préparer votre fiche : elle sera visible du public dès la validation.
         </p>
         {org.review_note && <p className="mt-2 text-sm text-ink-700"><b>Message de l’équipe :</b> {org.review_note}</p>}
       </Card>
