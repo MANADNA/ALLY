@@ -47,7 +47,7 @@ describe("parseApplicationForm", () => {
     expect(parseApplicationForm(form({ ...valid, officialNumber: "X123" })).success).toBe(false);
     expect(parseApplicationForm(form({ ...valid, officialNumber: "W971234567" })).success).toBe(true);
   });
-  it("exige l'adresse et une rubrique", () => {
+  it("exige l'adresse et une cause", () => {
     expect(parseApplicationForm(form({ ...valid, postalCode: "971" })).success).toBe(false);
     expect(parseApplicationForm(form({ ...valid, categoryId: "" })).success).toBe(false);
   });
