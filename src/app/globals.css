@@ -34,3 +34,22 @@ body {
   color: var(--color-ink-900);
   font-family: var(--font-sans);
 }
+
+/* Bandeau défilant des associations (page d'accueil). */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  animation: marquee 40s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+  }
+  .marquee-track > [aria-hidden] {
+    display: none;
+  }
+}

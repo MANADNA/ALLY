@@ -137,6 +137,11 @@ Format : date — décision — statut. Les plus récentes en haut.
 - Une association choisit sa cause à l'inscription ; la page Associations se filtre par cause (`/associations?cause=…`, l'ancien `?rubrique=` marche encore). Une icône par cause.
 - Reclassement des anciennes rubriques : Protection de l'enfance → Droits de l'Homme ; Protection animale → Justice animale ; Environnement → Agriculture & Environnement ; Mer et migrants → Solidarité internationale ; Jeunesse → Éducation ; Sport → Culture.
 
+## Page d'accueil inspirée d'All One Art (21 déc. 2026)
+- Reprise des idées principales du premier site d'Arthur, adaptées à Natisse : diaporama de grandes photos (photos d'Arthur, liste dans `src/config/accueil.ts`), phrase « Acheter, partager, soutenir. », causes cliquables, bandeau défilant des associations vérifiées, « Comment ça marche » en 3 étapes par profil (commerçant, association, client), derniers paiements réels anonymes, FAQ courte.
+- Pas repris (modèle différent) : enchères, chat, livraison, classement des artistes, sponsors. Compteurs d'impact : seulement quand il y aura de vrais chiffres.
+- À venir : carte des associations et des commerces partenaires en deux couleurs.
+
 ## Points encore ouverts
 - Encore ouverts, sans urgence : Tap to Pay (SumUp ou Stripe), cadre juridique des reçus fiscaux et reversements.
 
