@@ -16,6 +16,8 @@ export type AuditAction =
   | "organization.project_status"
   | "organization.post_published"
   | "organization.post_withdrawn"
+  | "organization.tax_receipts_requested"
+  | "organization.tax_receipts_stopped"
   | "payout.manual_retry"
   | "role.granted"
   | "role.revoked";

@@ -6,7 +6,12 @@ import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { getOrganizationForReview, listCategories, listOrganizationHistory } from "@/lib/organizations/queries";
 import { availableActions, STATUS_LABELS } from "@/lib/organizations/status";
+import { getTaxReceiptSettings, signedDocumentUrl } from "@/lib/tax-receipts/queries";
+import { activationState, ORG_KINDS, type OrgKind } from "@/lib/tax-receipts/rules";
 import { ReviewPanel } from "./ReviewPanel";
+import { TaxReviewPanel } from "./TaxReviewPanel";
+
+const TAX_STATE_LABEL = { off: "Pas de demande", pending: "Demande à vérifier", active: "Actifs", refused: "Refusés" } as const;
 
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -19,9 +24,10 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 
 async function Details({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [org, categories, history] = await Promise.all([
-    getOrganizationForReview(id), listCategories(), listOrganizationHistory(id),
+  const [org, categories, history, tax] = await Promise.all([
+    getOrganizationForReview(id), listCategories(), listOrganizationHistory(id), getTaxReceiptSettings(id),
   ]);
+  const taxDocUrl = await signedDocumentUrl(tax?.tax_receipt_document_path ?? null);
   if (!org) notFound();
   const cats = org.categories
     .map((c) => `${categories.find((k) => k.id === c.category_id)?.name ?? "?"}${c.is_primary ? " (principale)" : ""}`)
@@ -57,6 +63,25 @@ async function Details({ params }: { params: Promise<{ id: string }> }) {
         <h2 className="mb-3 font-bold">Décision</h2>
         <ReviewPanel orgId={org.id} status={org.status} actions={availableActions(org.status)} taxStatus={org.tax_receipt_status} />
       </Card>
+
+      {tax && tax.tax_receipt_mandate_at && (
+        <Card>
+          <h2 className="mb-3 font-bold">Reçus fiscaux : {TAX_STATE_LABEL[activationState(tax)]}</h2>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+            <Row label="Mandat donné le" value={new Date(tax.tax_receipt_mandate_at).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })} />
+            <Row label="Qualité" value={`${tax.tax_receipt_org_kind && tax.tax_receipt_org_kind in ORG_KINDS ? ORG_KINDS[tax.tax_receipt_org_kind as OrgKind] : tax.tax_receipt_org_kind ?? ""}${tax.tax_receipt_org_kind_detail ? ` (${tax.tax_receipt_org_kind_detail})` : ""}`} />
+            <Row label="Objet" value={tax.tax_receipt_object} />
+            <Row label="Signataire" value={[tax.tax_receipt_signatory_name, tax.tax_receipt_signatory_title].filter(Boolean).join(", ")} />
+            <Row label="Adresse" value={[tax.address_line1, tax.postal_code, tax.city].filter(Boolean).join(" ")} />
+            <Row label="Document" value={taxDocUrl ? <a className="text-brand-600 underline" href={taxDocUrl} target="_blank" rel="noopener noreferrer">Ouvrir (lien valable 10 min)</a> : "Aucun envoyé"} />
+          </dl>
+          <p className="mt-3 text-xs text-ink-500">
+            À vérifier : rescrit fiscal ou objet et activité d’intérêt général (non lucratif, gestion désintéressée, pas au profit d’un cercle restreint).
+            Vérifier aussi sur l’annuaire des entreprises (data.gouv) que l’association existe.
+          </p>
+          <div className="mt-4"><TaxReviewPanel orgId={org.id} defaultProof={tax.tax_receipt_proof_path ?? tax.tax_receipt_document_path ?? ""} /></div>
+        </Card>
+      )}
 
       <Card>
         <h2 className="mb-3 font-bold">Historique (journal d’audit)</h2>

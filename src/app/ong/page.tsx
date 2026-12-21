@@ -35,6 +35,7 @@ async function Home({ view, all }: { view: View; all: boolean }) {
   return (
     <>
       <PageHeader eyebrow="Espace association" title={org.name}>
+        {org.status === "validated" && <ButtonLink href="/ong/qr-code">Télécharger mon QR code</ButtonLink>}
         {org.status === "validated" && <ButtonLink href={`/associations/${org.slug}`} variant="secondary">Voir ma fiche publique</ButtonLink>}
       </PageHeader>
       <StatusBanners org={org} paymentsReady={paymentsReady} />

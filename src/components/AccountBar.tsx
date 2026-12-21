@@ -25,7 +25,7 @@ async function AccountStatus() {
 /** Barre du haut : nom de l’application, compte connecté et déconnexion. */
 export function AccountBar() {
   return (
-    <header className="flex items-center justify-between border-b border-brand-100 bg-white px-4 py-3 text-sm">
+    <header className="flex items-center justify-between border-b border-brand-100 bg-white px-4 py-3 text-sm print:hidden">
       <div className="flex items-center gap-6">
         <Link href="/" aria-label="Accueil"><Logo size="sm" /></Link>
         <Link href="/associations" className="hidden font-semibold text-ink-700 hover:text-brand-600 sm:inline">Associations</Link>

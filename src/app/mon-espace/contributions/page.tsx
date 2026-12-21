@@ -2,7 +2,11 @@ import { Suspense } from "react";
 import { ContributionTable } from "@/components/dashboard/ContributionTable";
 import { SectionTitle } from "@/components/dashboard/EmptyState";
 import { Icons, Kpi } from "@/components/dashboard/Kpi";
+import Link from "next/link";
+import { formatDate } from "@/components/dashboard/ContributionTable";
 import { Card } from "@/components/ui/Card";
+import { getIssuingStates, listReceiptsForTransactions } from "@/lib/tax-receipts/queries";
+import { receiptAvailability } from "@/lib/tax-receipts/rules";
 import { computeTotals, receiptEligibleCents } from "@/lib/contributions/aggregate";
 import { formatCents } from "@/lib/money/parse";
 import { formatCount } from "@/lib/organizations/content";
@@ -13,6 +17,11 @@ async function Contributions() {
   const { contributions } = await loadMySpace();
   const totals = computeTotals(contributions);
   const eligible = contributions.filter((c) => receiptEligibleCents(c) > 0);
+  const [orgs, receipts] = await Promise.all([
+    getIssuingStates(eligible.map((c) => c.organizationId)),
+    listReceiptsForTransactions(eligible.filter((c) => c.source === "transaction").map((c) => c.id)),
+  ]);
+  const withAvailability = eligible.map((c) => ({ c, receipt: receipts.get(c.id), availability: receiptAvailability(c, orgs.get(c.organizationId) ?? null) }));
   return (
     <>
       <Header title="Mes contributions" />
@@ -39,8 +48,18 @@ async function Contributions() {
                 <p className="text-sm text-ink-700">
                   {formatCount(eligible.length)} paiement{eligible.length > 1 ? "s" : ""} contien{eligible.length > 1 ? "nent" : "t"} un don libre à une association habilitée,
                   pour un total de <b>{formatCents(eligible.reduce((a, c) => a + receiptEligibleCents(c), 0))}</b>.
-                  Ouvrez le justificatif de chacun : il indique comment obtenir le reçu fiscal auprès de l’association.
                 </p>
+                <ul className="flex flex-col divide-y divide-brand-50">
+                  {withAvailability.map(({ c, receipt, availability }) => (
+                    <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                      <span>{formatDate(c.createdAt)} · {c.organizationName} · <b>{formatCents(c.freeDonationCents)}</b></span>
+                      {receipt ? <Link href={`/mon-espace/recus-fiscaux/${c.id}`} className="font-semibold text-brand-600 underline">Télécharger mon reçu</Link>
+                        : availability === "available" ? <Link href={`/mon-espace/recus-fiscaux/${c.id}`} className="font-semibold text-brand-600 underline">Obtenir mon reçu</Link>
+                          : availability === "after_confirmation" ? <span className="text-ink-500">Disponible après confirmation</span>
+                            : <Link href={`/mon-espace/recus-fiscaux/${c.id}`} className="text-ink-500 underline">À demander à l’association</Link>}
+                    </li>
+                  ))}
+                </ul>
               </>
             )}
           </Card>
