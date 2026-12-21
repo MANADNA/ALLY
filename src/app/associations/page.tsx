@@ -80,7 +80,7 @@ export default function AssociationsPage({ searchParams }: { searchParams: Searc
             à la main : existence légale, gouvernance, comptes publics.
           </p>
         </div>
-        <ButtonLink href="/associations/inscription" variant="secondary">Inscrire mon association</ButtonLink>
+        <ButtonLink href="/bienvenue/association" variant="secondary">Inscrire mon association</ButtonLink>
       </header>
       <Suspense fallback={<p className="text-ink-500">Chargement des associations…</p>}>
         <Library searchParams={searchParams} />

@@ -28,9 +28,9 @@ describe("pickNextPath", () => {
   it("utilise le cookie si le lien n'en indique pas", () => {
     expect(pickNextPath(null, "/pro/paiements")).toBe("/pro/paiements");
   });
-  it("va sur Mon compte par défaut ou si l'adresse est dangereuse", () => {
-    expect(pickNextPath(null, undefined)).toBe("/compte");
-    expect(pickNextPath("https://pirate.example", "//pirate.example")).toBe("/compte");
-    expect(pickNextPath("/", "")).toBe("/compte");
+  it("va sur la page Bienvenue (aiguillage) par défaut ou si l'adresse est dangereuse", () => {
+    expect(pickNextPath(null, undefined)).toBe("/bienvenue");
+    expect(pickNextPath("https://pirate.example", "//pirate.example")).toBe("/bienvenue");
+    expect(pickNextPath("/", "")).toBe("/bienvenue");
   });
 });

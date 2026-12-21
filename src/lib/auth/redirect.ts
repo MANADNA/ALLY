@@ -8,8 +8,11 @@ export function safeNextPath(raw: unknown): string {
 /** Cookie qui garde la page demandée pendant l'envoi du lien (lien ouvert dans le même navigateur). */
 export const NEXT_PATH_COOKIE = "natisse_suite";
 
-/** Page d'arrivée par défaut après connexion : affiche l'email connecté et ses espaces. */
-export const DEFAULT_AFTER_LOGIN = "/compte";
+/**
+ * Page d'arrivée par défaut après connexion : /bienvenue envoie chacun à la bonne étape
+ * (choix « Je suis… » pour un nouveau compte, sinon son espace ou l'étape à terminer).
+ */
+export const DEFAULT_AFTER_LOGIN = "/bienvenue";
 
 /** Types de lien email acceptés au retour (connexion, inscription, invitation). */
 const EMAIL_LINK_TYPES = ["email", "magiclink", "signup", "invite"] as const;

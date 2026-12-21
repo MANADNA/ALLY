@@ -29,7 +29,7 @@ async function Settings() {
         <Card className="flex flex-col gap-2">
           <h2 className="text-lg font-bold">Mes autres espaces</h2>
           {others.map((a) => <Link key={a.prefix} href={a.prefix} className="text-sm font-semibold text-brand-600 underline">{a.label}</Link>)}
-          {!hasRole(user.roles, "professional") && <Link href="/devenir-pro" className="text-sm font-semibold text-brand-600 underline">Vous êtes artiste ou commerçant ? Créer mon espace professionnel</Link>}
+          {!hasRole(user.roles, "professional") && <Link href="/bienvenue/pro" className="text-sm font-semibold text-brand-600 underline">Vous êtes artiste ou commerçant ? Créer mon espace professionnel</Link>}
         </Card>
       )}
     </>

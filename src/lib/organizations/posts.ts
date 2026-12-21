@@ -77,6 +77,8 @@ export interface OrganizationProfile {
   website: string | null;
   logo_url: string | null;
   cover_image_url: string | null;
+  video_url: string | null;
+  photo_urls: string[];
   contact_email: string | null;
   tax_receipt_status: "eligible" | "not_eligible" | "unknown";
   label_granted_at: string | null;
@@ -84,12 +86,20 @@ export interface OrganizationProfile {
   review_note: string | null;
 }
 
+const PROFILE_COLUMNS = "id, name, slug, status, description, website, logo_url, cover_image_url, contact_email, tax_receipt_status, label_granted_at, transparency_score, review_note";
+
 export async function getOrganizationProfile(id: string): Promise<OrganizationProfile | null> {
   await connection();
-  const { data } = await createSupabaseAdminClient().from("organizations")
-    .select("id, name, slug, status, description, website, logo_url, cover_image_url, contact_email, tax_receipt_status, label_granted_at, transparency_score, review_note")
-    .eq("id", id).maybeSingle();
-  return (data ?? null) as OrganizationProfile | null;
+  const db = createSupabaseAdminClient();
+  let { data, error } = await db.from("organizations").select(`${PROFILE_COLUMNS}, video_url, photo_urls`).eq("id", id).maybeSingle();
+  if (error?.code === "42703") {
+    // Colonnes vidéo/photos pas encore créées (migration 20261221000000) : la fiche reste lisible.
+    ({ data, error } = await db.from("organizations").select(PROFILE_COLUMNS).eq("id", id).maybeSingle());
+  }
+  if (error) console.error("[association] lecture de la fiche :", error.code, error.message);
+  if (!data) return null;
+  const row = data as unknown as Partial<OrganizationProfile> & Omit<OrganizationProfile, "video_url" | "photo_urls">;
+  return { ...row, video_url: row.video_url ?? null, photo_urls: row.photo_urls ?? [] };
 }
 
 export interface PublicOrganizationCard {

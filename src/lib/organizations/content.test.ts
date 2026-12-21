@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { impactByUnit, organizationProfileSchema, postSchema, projectSchema } from "./content";
 
 describe("fiche publique", () => {
-  const base = { description: "Une association qui agit pour les océans depuis 2010.", website: "", logoUrl: "", coverImageUrl: "", contactEmail: "" };
+  const base = { description: "Une association qui agit pour les océans depuis 2010.", website: "", logoUrl: "", coverImageUrl: "", contactEmail: "", videoUrl: "" };
   it("accepte des champs facultatifs vides", () => {
     const r = organizationProfileSchema.parse(base);
     expect(r).toMatchObject({ website: null, logoUrl: null, coverImageUrl: null, contactEmail: null });
@@ -14,6 +14,8 @@ describe("fiche publique", () => {
   });
   it("refuse une adresse dangereuse", () => {
     expect(organizationProfileSchema.safeParse({ ...base, logoUrl: "javascript:alert(1)" }).success).toBe(false);
+    expect(organizationProfileSchema.safeParse({ ...base, videoUrl: "https://exemple.com/v.mp4" }).success).toBe(false);
+    expect(organizationProfileSchema.parse({ ...base, videoUrl: "https://youtu.be/dQw4w9WgXcQ" }).videoUrl).toBe("https://youtu.be/dQw4w9WgXcQ");
   });
 });
 

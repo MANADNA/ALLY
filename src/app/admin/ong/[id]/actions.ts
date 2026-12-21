@@ -1,10 +1,14 @@
 "use server";
 import { refresh } from "next/cache";
 import { requireRole } from "@/lib/auth/session";
+import { inviteValidatedOrganization, type InviteResult } from "@/lib/email/invitations";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { REVIEW_ACTIONS, transition, TransitionError, type OrganizationStatus, type ReviewAction } from "@/lib/organizations/status";
 
-export type ReviewState = { status: "idle" } | { status: "error"; message: string } | { status: "done"; message: string };
+export type ReviewState =
+  | { status: "idle" }
+  | { status: "error"; message: string }
+  | { status: "done"; message: string; invite?: InviteResult };
 
 const TAX_STATUSES = ["eligible", "not_eligible", "unknown"] as const;
 
@@ -47,5 +51,16 @@ export async function reviewOrganization(_prev: ReviewState, form: FormData): Pr
     return { status: "error", message: `Décision refusée par la base : ${error.message}` };
   }
   refresh();
+  if (action === "validate") {
+    // Invitation à activer les dons : un e-mail, un seul bouton.
+    const invite = await inviteValidatedOrganization(orgId).catch((e) => {
+      console.error("[invitation]", e instanceof Error ? e.message : e);
+      return { status: "none" } as const;
+    });
+    const message = invite.status === "sent"
+      ? `Association validée. E-mail d’invitation envoyé à ${invite.email}.`
+      : "Association validée.";
+    return { status: "done", message, invite };
+  }
   return { status: "done", message: "Décision enregistrée et tracée dans le journal d’audit." };
 }

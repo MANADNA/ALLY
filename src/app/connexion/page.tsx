@@ -5,7 +5,7 @@ import { safeNextPath } from "@/lib/auth/redirect";
 import { LoginForm } from "./LoginForm";
 
 async function Form({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const { suite, erreur } = await searchParams;
+  const { suite, erreur, email } = await searchParams;
   return (
     <>
       {erreur && (
@@ -13,7 +13,7 @@ async function Form({ searchParams }: { searchParams: Promise<Record<string, str
           Ce lien de connexion n’est plus valable (expiré ou déjà utilisé). Demandez-en un nouveau et cliquez dessus une seule fois.
         </p>
       )}
-      <LoginForm next={safeNextPath(Array.isArray(suite) ? suite[0] : suite)} />
+      <LoginForm next={safeNextPath(Array.isArray(suite) ? suite[0] : suite)} email={typeof email === "string" ? email.slice(0, 200) : ""} />
     </>
   );
 }
@@ -24,8 +24,8 @@ export default function ConnexionPage({ searchParams }: { searchParams: Promise<
       <Card className="flex w-full max-w-sm flex-col gap-5 p-7">
         <Logo />
         <div>
-          <h1 className="text-xl font-bold">Connexion</h1>
-          <p className="text-sm text-ink-500">Avec votre mot de passe, ou avec un lien reçu par email.</p>
+          <h1 className="text-xl font-bold">Connexion ou inscription</h1>
+          <p className="text-sm text-ink-500">Votre adresse email suffit, aucun mot de passe à retenir.</p>
         </div>
         <Suspense fallback={null}>
           <Form searchParams={searchParams} />

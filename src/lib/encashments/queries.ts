@@ -61,7 +61,7 @@ export async function getProfessionalByUser(userId: string): Promise<Professiona
 export async function requireProfessional(): Promise<{ userId: string; pro: ProfessionalProfile }> {
   const user = await requireRole("professional");
   const pro = await getProfessionalByUser(user.id);
-  if (!pro) redirect("/devenir-pro");
+  if (!pro) redirect("/bienvenue/pro");
   return { userId: user.id, pro };
 }
 

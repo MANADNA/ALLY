@@ -32,6 +32,7 @@ async function Settings() {
         <ProfileForm initial={{
           description: org.description ?? "", website: org.website ?? "", logoUrl: org.logo_url ?? "",
           coverImageUrl: org.cover_image_url ?? "", contactEmail: org.contact_email ?? "",
+          videoUrl: org.video_url ?? "", photoUrls: org.photo_urls,
         }} />
       </Card>
     </>

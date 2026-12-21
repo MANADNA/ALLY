@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseApplicationForm, slugify } from "./application";
+import { parseApplicationForm, parseOfficialNumber, slugify } from "./application";
 
 function form(values: Record<string, string | string[]>) {
   const f = new FormData();
@@ -9,14 +9,25 @@ function form(values: Record<string, string | string[]>) {
 
 const valid = {
   name: "Ocean Care",
+  officialNumber: "123 456 789",
+  addressLine1: "12 rue des Palmiers",
+  postalCode: "97110",
+  city: "Pointe-à-Pitre",
   description: "Association de protection des océans et de la vie marine en Guadeloupe.",
-  website: "oceancare.example",
-  siren: "123 456 789",
-  rna: "",
   contactEmail: "contact@oceancare.example",
-  categoryIds: ["5", "6"],
-  primaryCategoryId: "5",
+  categoryId: "5",
+  website: "oceancare.example",
+  videoUrl: "",
 };
+
+describe("parseOfficialNumber", () => {
+  it("reconnaît SIREN, SIRET et RNA dans une seule case", () => {
+    expect(parseOfficialNumber("123 456 789")).toEqual({ siren: "123456789", rna: "" });
+    expect(parseOfficialNumber("123 456 789 00012")).toEqual({ siren: "123456789", rna: "" });
+    expect(parseOfficialNumber("w971234567")).toEqual({ siren: "", rna: "W971234567" });
+    expect(parseOfficialNumber("12345")).toBeNull();
+  });
+});
 
 describe("parseApplicationForm", () => {
   it("accepte une demande complète et normalise les champs", () => {
@@ -24,23 +35,25 @@ describe("parseApplicationForm", () => {
     expect(r.success).toBe(true);
     if (!r.success) return;
     expect(r.data.siren).toBe("123456789");
+    expect(r.data.rna).toBe("");
     expect(r.data.website).toBe("https://oceancare.example");
-    expect(r.data.categoryIds).toEqual([5, 6]);
+    expect(r.data.categoryIds).toEqual([5]);
+    expect(r.data.primaryCategoryId).toBe(5);
+    expect(r.data.videoUrl).toBeNull();
     expect(r.data.claimsTaxReceipts).toBe(false);
   });
-  it("exige le SIREN ou le RNA", () => {
-    const r = parseApplicationForm(form({ ...valid, siren: "", rna: "" }));
-    expect(r.success).toBe(false);
+  it("exige un numéro officiel valide", () => {
+    expect(parseApplicationForm(form({ ...valid, officialNumber: "" })).success).toBe(false);
+    expect(parseApplicationForm(form({ ...valid, officialNumber: "X123" })).success).toBe(false);
+    expect(parseApplicationForm(form({ ...valid, officialNumber: "W971234567" })).success).toBe(true);
   });
-  it("accepte un RNA seul et refuse un format faux", () => {
-    expect(parseApplicationForm(form({ ...valid, siren: "", rna: "w971234567" })).success).toBe(true);
-    expect(parseApplicationForm(form({ ...valid, siren: "12345" })).success).toBe(false);
-    expect(parseApplicationForm(form({ ...valid, siren: "", rna: "X123" })).success).toBe(false);
+  it("exige l'adresse et une rubrique", () => {
+    expect(parseApplicationForm(form({ ...valid, postalCode: "971" })).success).toBe(false);
+    expect(parseApplicationForm(form({ ...valid, categoryId: "" })).success).toBe(false);
   });
-  it("exige une rubrique principale parmi les rubriques choisies", () => {
-    expect(parseApplicationForm(form({ ...valid, primaryCategoryId: "2" })).success).toBe(false);
-    expect(parseApplicationForm(form({ ...valid, categoryIds: [] })).success).toBe(false);
-    expect(parseApplicationForm(form({ ...valid, categoryIds: ["1", "2", "3", "4"], primaryCategoryId: "1" })).success).toBe(false);
+  it("n'accepte qu'une vidéo YouTube ou Vimeo", () => {
+    expect(parseApplicationForm(form({ ...valid, videoUrl: "https://youtu.be/dQw4w9WgXcQ" })).success).toBe(true);
+    expect(parseApplicationForm(form({ ...valid, videoUrl: "https://exemple.com/x.mp4" })).success).toBe(false);
   });
   it("lit la case « habilitée à délivrer des reçus fiscaux »", () => {
     const r = parseApplicationForm(form({ ...valid, claimsTaxReceipts: "on" }));
