@@ -2,11 +2,14 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AuthLinkError } from "@/components/AuthLinkError";
 import { HeroCarousel } from "@/components/home/HeroCarousel";
+import { PartnersMap } from "@/components/home/PartnersMap";
 import { PartnersMarquee } from "@/components/home/PartnersMarquee";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { HOME_PHOTOS } from "@/config/accueil";
 import { APP_NAME } from "@/config/app";
+import { listMapPoints } from "@/lib/home/map";
+import { MAP_COLORS } from "@/lib/home/map-colors";
 import { listPaymentExamples } from "@/lib/home/queries";
 import { causeIcon } from "@/lib/organizations/causes";
 import { listCategories, listPublicOrganizations } from "@/lib/organizations/queries";
@@ -84,6 +87,33 @@ async function Causes() {
   );
 }
 
+async function PartnersOnMap() {
+  const points = await listMapPoints();
+  const count = (k: "association" | "commerce") => points.filter((p) => p.kind === k).length;
+  return (
+    <section className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-14">
+      <div className="text-center">
+        <h2 className="text-3xl font-extrabold tracking-tight">Près de chez vous</h2>
+        <p className="mt-2 text-ink-500">Les associations et les commerces partenaires de {APP_NAME}.</p>
+      </div>
+      <ul className="flex flex-wrap justify-center gap-4 text-sm font-semibold text-ink-700">
+        <li className="flex items-center gap-2">
+          <span aria-hidden="true" className="h-3.5 w-3.5 rounded-full ring-2 ring-white" style={{ background: MAP_COLORS.association }} />
+          Associations ({count("association")})
+        </li>
+        <li className="flex items-center gap-2">
+          <span aria-hidden="true" className="h-3.5 w-3.5 rounded-full ring-2 ring-white" style={{ background: MAP_COLORS.commerce }} />
+          Commerces et artistes ({count("commerce")})
+        </li>
+      </ul>
+      <PartnersMap points={points} />
+      <p className="text-center text-sm text-ink-500">
+        Commerçant ou artiste ? Ajoutez l’adresse de votre boutique dans vos paramètres pour apparaître sur la carte.
+      </p>
+    </section>
+  );
+}
+
 async function Examples() {
   const examples = await listPaymentExamples();
   if (examples.length === 0) return null;
@@ -144,6 +174,8 @@ export default function Home() {
       </section>
 
       <Suspense fallback={null}><Partners /></Suspense>
+
+      <Suspense fallback={null}><PartnersOnMap /></Suspense>
 
       <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-14">
         <div className="text-center">

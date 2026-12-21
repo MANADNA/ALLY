@@ -3,6 +3,7 @@ import { refresh } from "next/cache";
 import { fieldErrors } from "@/components/forms/Field";
 import { areSelectable, requireProfessional } from "@/lib/encashments/queries";
 import { commitmentSchema, profileSchema } from "@/lib/pro-dashboard/settings";
+import { geocodeAddress } from "@/lib/geo/geocode";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
 export type SettingsState =
@@ -14,10 +15,17 @@ export async function updateProfile(_prev: SettingsState, form: FormData): Promi
   const { pro } = await requireProfessional();
   const parsed = profileSchema.safeParse({
     publicName: form.get("publicName") ?? "", legalName: form.get("legalName") ?? "", siret: form.get("siret") ?? "",
+    shopAddressLine1: form.get("shopAddressLine1") ?? "", shopPostalCode: form.get("shopPostalCode") ?? "",
+    shopCity: form.get("shopCity") ?? "",
   });
   if (!parsed.success) return { status: "error", message: "Certains champs sont à corriger.", fields: fieldErrors(parsed.error.issues) };
+  const d = parsed.data;
+  // Sans ville ni code postal, la boutique n'apparaît pas sur la carte.
+  const coords = await geocodeAddress({ line1: d.shopAddressLine1, postalCode: d.shopPostalCode, city: d.shopCity });
   const { error } = await createSupabaseAdminClient().from("professional_profiles").update({
-    public_name: parsed.data.publicName, legal_name: parsed.data.legalName || null, siret: parsed.data.siret || null,
+    public_name: d.publicName, legal_name: d.legalName || null, siret: d.siret || null,
+    shop_address_line1: d.shopAddressLine1 || null, shop_postal_code: d.shopPostalCode || null, shop_city: d.shopCity || null,
+    latitude: coords?.latitude ?? null, longitude: coords?.longitude ?? null,
     updated_at: new Date().toISOString(),
   }).eq("id", pro.id);
   if (error) {
@@ -25,7 +33,12 @@ export async function updateProfile(_prev: SettingsState, form: FormData): Promi
     return { status: "error", message: `Enregistrement impossible (erreur ${error.code}). Réessayez dans un instant.` };
   }
   refresh();
-  return { status: "done", message: "Profil enregistré." };
+  const where = d.shopCity || d.shopPostalCode;
+  return {
+    status: "done",
+    message: !where ? "Profil enregistré." : coords ? "Profil enregistré. Votre boutique apparaît sur la carte."
+      : "Profil enregistré, mais l’adresse n’a pas été trouvée : vérifiez-la pour apparaître sur la carte.",
+  };
 }
 
 export async function updateCommitment(_prev: SettingsState, form: FormData): Promise<SettingsState> {
