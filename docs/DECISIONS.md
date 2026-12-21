@@ -143,6 +143,7 @@ Format : date — décision — statut. Les plus récentes en haut.
 - À venir : carte des associations et des commerces partenaires en deux couleurs.
 
 ## Carte des partenaires (21 déc. 2026)
+- **Masquée pour l'instant** (21 déc. 2026, pas assez esthétique ; `SHOW_HOME_MAP` dans `src/config/accueil-sections.ts`). Code, géocodage et colonnes conservés.
 - Sur l'accueil, une carte « Près de chez vous » : **associations en bleu**, **commerces et artistes en orange**. Centrée sur la Guadeloupe quand elle est vide, sinon sur les points.
 - Associations : position calculée depuis l'adresse donnée à l'inscription (service public gratuit de l'IGN, sans clé). Les associations déjà inscrites sont rattrapées automatiquement.
 - Commerçants et artistes : **seulement s'ils le souhaitent**, en saisissant l'adresse de leur boutique dans Paramètres (champ facultatif). Rien n'est ajouté à l'inscription, pour garder peu de clics.
