@@ -24,9 +24,8 @@ export default function Home() {
             Vendez, encaissez, reversez à l’association de votre choix et suivez l’impact, sans complexité.
           </p>
           <div className="flex flex-wrap gap-3">
-            <ButtonLink href="/associations">Découvrir les associations</ButtonLink>
-            <ButtonLink href="/associations/inscription" variant="secondary">Inscrire mon association</ButtonLink>
-            <ButtonLink href="/devenir-pro" variant="secondary">Encaisser en soutenant une cause</ButtonLink>
+            <ButtonLink href="/bienvenue">Créer mon compte</ButtonLink>
+            <ButtonLink href="/associations" variant="secondary">Découvrir les associations</ButtonLink>
           </div>
           <p className="rounded-xl bg-warning-50 px-3 py-2 text-sm text-warning-700">
             Version de développement de {APP_NAME} : aucun vrai paiement, données d’exemple uniquement.

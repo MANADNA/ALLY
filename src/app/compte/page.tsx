@@ -31,7 +31,7 @@ async function AccountDetails() {
         </Link>
       ))}
       {!hasRole(user.roles, "professional") && (
-        <Link href="/devenir-pro" className="text-center underline">Créer mon espace professionnel</Link>
+        <Link href="/bienvenue/pro" className="text-center underline">Créer mon espace professionnel</Link>
       )}
     </div>
     <section className="mt-8 border-t border-brand-100 pt-6">

@@ -26,15 +26,7 @@ export function ProForm() {
       <Field label="Nom affiché aux clients" name="publicName" error={f.publicName} hint="Votre nom d’artiste ou le nom de votre commerce.">
         <input id="publicName" name="publicName" required className={inputClass} />
       </Field>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="Raison sociale (facultatif)" name="legalName" error={f.legalName}>
-          <input id="legalName" name="legalName" className={inputClass} />
-        </Field>
-        <Field label="SIRET (facultatif pour l’instant)" name="siret" error={f.siret} hint="Votre identité et votre IBAN seront vérifiés par Stripe à l’étape 4.">
-          <input id="siret" name="siret" inputMode="numeric" className={inputClass} />
-        </Field>
-      </div>
-      <Button type="submit" disabled={pending} className="self-start">{pending ? "Création…" : "Créer mon espace professionnel"}</Button>
+      <Button type="submit" disabled={pending} className="w-full sm:w-auto sm:self-start">{pending ? "Création…" : "Continuer"}</Button>
     </form>
   );
 }

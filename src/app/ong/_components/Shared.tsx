@@ -7,7 +7,7 @@ export function NoOrganization() {
     <Card className="flex flex-col items-start gap-3">
       <p className="font-bold">Aucune association n’est rattachée à votre compte</p>
       <p className="text-sm text-ink-500">Faites la demande d’inscription de votre association : une fois validée, cet espace s’active.</p>
-      <ButtonLink href="/associations/inscription">Inscrire mon association</ButtonLink>
+      <ButtonLink href="/bienvenue/association">Inscrire mon association</ButtonLink>
     </Card>
   );
 }

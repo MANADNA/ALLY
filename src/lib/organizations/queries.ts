@@ -152,3 +152,25 @@ export async function getMyOrganization(userId: string): Promise<MyOrganization 
     .maybeSingle();
   return ((data as unknown as { organization: MyOrganization } | null)?.organization) ?? null;
 }
+
+export interface OrganizationForStripe extends MyOrganization {
+  slug: string;
+  siren: string | null;
+  website: string | null;
+  contact_email: string | null;
+  address_line1: string | null;
+  postal_code: string | null;
+  city: string | null;
+}
+
+/** Association du membre, avec ce qu'il faut pour pré-remplir son compte Stripe. */
+export async function getOrganizationForStripe(userId: string): Promise<OrganizationForStripe | null> {
+  const { data } = await createSupabaseAdminClient()
+    .from("organization_members")
+    .select("organization:organizations!inner(id, name, slug, status, siren, website, contact_email, address_line1, postal_code, city, " +
+      "stripe_account_id, stripe_details_submitted, stripe_payouts_enabled, stripe_transfers_active)")
+    .eq("user_id", userId)
+    .limit(1)
+    .maybeSingle();
+  return ((data as unknown as { organization: OrganizationForStripe } | null)?.organization) ?? null;
+}

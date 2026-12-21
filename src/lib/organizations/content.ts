@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { MoneyParseError, parseEurosToCents } from "@/lib/money/parse";
+import { videoEmbedUrl } from "./media";
 
 /** Adresse d'image ou de site : https uniquement (les images s'affichent chez les visiteurs). */
 const optionalHttpsUrl = (message: string) =>
@@ -25,6 +26,9 @@ export const organizationProfileSchema = z.object({
   website: optionalHttpsUrl("Adresse de site invalide"),
   logoUrl: optionalHttpsUrl("Adresse du logo invalide (https://…)"),
   coverImageUrl: optionalHttpsUrl("Adresse de la photo invalide (https://…)"),
+  videoUrl: z.string().trim().max(300)
+    .refine((v) => v === "" || videoEmbedUrl(v) !== null, "Collez un lien YouTube ou Vimeo")
+    .transform((v) => v || null),
   contactEmail: z.union([z.literal(""), z.email("Email invalide")]).transform((v) => v || null),
 });
 

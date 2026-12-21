@@ -22,6 +22,14 @@ export function ReviewPanel({ orgId, status, actions, taxStatus }: {
           {state.message}
         </p>
       )}
+      {state.status === "done" && state.invite?.status === "manual" && (
+        <div className="flex flex-col items-start gap-2 rounded-xl bg-brand-50 px-4 py-3 text-sm">
+          <p>L’envoi automatique d’e-mails n’est pas encore configuré. Envoyez l’invitation en un clic depuis votre messagerie :</p>
+          <a href={state.invite.mailto} className="rounded-xl bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700">
+            Envoyer l’invitation à {state.invite.email}
+          </a>
+        </div>
+      )}
       <div className="flex flex-col gap-1.5">
         <label htmlFor="note" className="text-sm font-semibold">Note pour l’association</label>
         <textarea id="note" name="note" rows={3} className={input}

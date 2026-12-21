@@ -3,7 +3,9 @@ import { revalidatePath } from "next/cache";
 import { writeAudit } from "@/lib/audit";
 import { fieldErrors } from "@/components/forms/Field";
 import { formFields, organizationProfileSchema, postSchema, projectSchema } from "@/lib/organizations/content";
+import { MAX_PHOTOS } from "@/lib/organizations/media";
 import { requireOrganizationMember } from "@/lib/organizations/membership";
+import { chosenFiles, uploadImages } from "@/lib/storage/images";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
 export type FormState =
@@ -14,19 +16,37 @@ export type FormState =
 const NO_ORG: FormState = { status: "error", message: "Aucune association n’est rattachée à votre compte." };
 const INVALID = "Vérifiez les champs signalés.";
 
-/** Fiche publique : présentation, site, logo, photo de couverture, email de contact. */
+/** Fiche publique : présentation, site, logo, couverture, vidéo, photos, email de contact. */
 export async function updateProfile(_prev: FormState, form: FormData): Promise<FormState> {
   const { user, org } = await requireOrganizationMember();
   if (!org) return NO_ORG;
-  const parsed = organizationProfileSchema.safeParse(formFields(form, ["description", "website", "logoUrl", "coverImageUrl", "contactEmail"]));
+  const parsed = organizationProfileSchema.safeParse(formFields(form, ["description", "website", "logoUrl", "coverImageUrl", "contactEmail", "videoUrl"]));
   if (!parsed.success) return { status: "error", message: INVALID, fieldErrors: fieldErrors(parsed.error.issues) };
   const d = parsed.data;
-  const after = { description: d.description, website: d.website, logo_url: d.logoUrl, cover_image_url: d.coverImageUrl, contact_email: d.contactEmail };
+
+  // Images choisies : envoyées au stockage, elles remplacent l'adresse existante.
+  const folder = `organizations/${org.id}`;
+  const [logo] = chosenFiles(form, "logo");
+  const [cover] = chosenFiles(form, "cover");
+  const removed = new Set(form.getAll("removePhoto").map(String));
+  const keptPhotos = org.photo_urls.filter((u) => !removed.has(u));
+  const newPhotos = chosenFiles(form, "photos").slice(0, Math.max(0, MAX_PHOTOS - keptPhotos.length));
+  const uploads = await uploadImages([...(logo ? [logo] : []), ...(cover ? [cover] : []), ...newPhotos], folder);
+  if (!uploads.ok) return { status: "error", message: uploads.message };
+  const urls = [...uploads.urls];
+  const logoUrl = logo ? urls.shift()! : d.logoUrl;
+  const coverUrl = cover ? urls.shift()! : d.coverImageUrl;
+
+  const after = {
+    description: d.description, website: d.website, logo_url: logoUrl, cover_image_url: coverUrl,
+    contact_email: d.contactEmail, video_url: d.videoUrl, photo_urls: [...keptPhotos, ...urls],
+  };
   const { error } = await createSupabaseAdminClient().from("organizations")
     .update({ ...after, updated_at: new Date().toISOString() }).eq("id", org.id);
   if (error) return { status: "error", message: `Enregistrement impossible (${error.code}).` };
   await writeAudit({ actorId: user.id, action: "organization.profile_updated", entityType: "organization", entityId: org.id,
-    before: { description: org.description, website: org.website, logo_url: org.logo_url, cover_image_url: org.cover_image_url, contact_email: org.contact_email }, after });
+    before: { description: org.description, website: org.website, logo_url: org.logo_url, cover_image_url: org.cover_image_url,
+      contact_email: org.contact_email, video_url: org.video_url, photo_urls: org.photo_urls }, after });
   revalidatePath("/ong", "layout");
   revalidatePath(`/associations/${org.slug}`);
   return { status: "done", message: "Fiche publique enregistrée." };

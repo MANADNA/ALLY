@@ -27,7 +27,7 @@ export default function AccesRefuse() {
       <p className="mt-2 text-zinc-600">Votre compte n’a pas accès à cet espace.</p>
       <Suspense fallback={null}><ConnectedAs /></Suspense>
       <p className="mt-3 text-zinc-600">
-        Pour encaisser, créez votre espace sur <Link href="/devenir-pro" className="underline">Devenir professionnel</Link>.
+        Pour encaisser, créez votre espace sur <Link href="/bienvenue/pro" className="underline">Devenir professionnel</Link>.
         Vos rôles sont visibles sur <Link href="/compte" className="underline">Mon compte</Link>.
       </p>
       <Link href="/" className="mt-4 inline-block underline">Retour à l’accueil</Link>

@@ -106,6 +106,15 @@ Format : date — décision — statut. Les plus récentes en haut.
 - **Reçus fiscaux** (provisoire, en attendant le cadre juridique) : seul le **don libre** du client à une association **habilitée** peut ouvrir droit à un reçu fiscal ; la part prise sur le prix par le vendeur n'est pas un don du client. Le justificatif de Natisse n'est pas un reçu fiscal : il indique de le demander à l'association.
 - Tant que la transaction définitive (étape 5, webhook) n'existe pas, les tableaux de bord comptent les paiements confirmés ; une même vente n'est jamais comptée deux fois.
 
+## 21 déc. 2026 : inscription simplifiée par rôle
+- Une seule porte d'entrée : « Créer mon compte » → email (lien de connexion, sans mot de passe) → page **Bienvenue** avec un choix unique : « Je suis un pro », « Je représente une association », « Je suis un particulier ». Le choix est gardé dans le compte ; à chaque connexion, la page Bienvenue renvoie à l'étape à terminer ou à l'espace.
+- **Pro** en 3 étapes : profil (type + nom affiché ; raison sociale et SIRET retirés, Stripe les demande) → paiements Stripe → premier lien.
+- **Association** en 3 étapes : demande courte (nom, SIREN ou RNA dans une seule case, adresse, rubrique unique, email, logo, présentation ; vidéo YouTube/Vimeo, photos et site en facultatif) → vérification par l'équipe → activation des dons chez Stripe.
+- Pas de simple RIB : le KYC Stripe reste obligatoire et la plateforme ne détient jamais les fonds. Le compte Stripe de l'association est **pré-rempli** (nom, adresse, SIREN, type association, activité, site = sa fiche publique, MCC 8398) : il ne reste que le RIB, la pièce d'identité du représentant et l'acceptation des conditions. Si Stripe refuse une donnée pré-remplie, le compte est créé sans, et Stripe pose la question.
+- Après validation par l'administrateur, l'association reçoit un e-mail avec **un seul bouton** « Activer les dons » (connexion directe). Envoi par Resend dès que `RESEND_API_KEY` et `EMAIL_FROM` sont configurés ; d'ici là, l'administrateur l'envoie en un clic depuis sa messagerie (bouton préparé).
+- Les dons reçus avant l'activation restent en attente et partent automatiquement dès l'activation (page d'activation, page Paiements et relance quotidienne).
+- Logo, couverture et photos sont **envoyés** (plus d'adresse d'image à coller), réduits dans le navigateur, stockés dans l'espace public `medias` de Supabase. 6 photos au maximum.
+
 ## Points encore ouverts
 - Encore ouverts, sans urgence : Tap to Pay (SumUp ou Stripe), cadre juridique des reçus fiscaux et reversements.
 

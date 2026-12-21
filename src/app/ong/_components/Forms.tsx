@@ -1,7 +1,9 @@
 "use client";
 import { useActionState, useState } from "react";
 import { Field, FormMessage, inputClass } from "@/components/forms/Field";
+import { ImageInput } from "@/components/forms/ImageInput";
 import { Button } from "@/components/ui/Button";
+import { MAX_PHOTOS } from "@/lib/organizations/media";
 import { POST_KIND_LABELS, type PostKind } from "@/lib/organizations/content";
 import { createPost, createProject, updateProfile, type FormState } from "../actions";
 
@@ -9,28 +11,55 @@ const idle: FormState = { status: "idle" };
 const errorsOf = (s: FormState) => (s.status === "error" ? s.fieldErrors ?? {} : {});
 
 export function ProfileForm({ initial }: {
-  initial: { description: string; website: string; logoUrl: string; coverImageUrl: string; contactEmail: string };
+  initial: {
+    description: string; website: string; logoUrl: string; coverImageUrl: string; contactEmail: string;
+    videoUrl: string; photoUrls: string[];
+  };
 }) {
   const [state, action, pending] = useActionState(updateProfile, idle);
   const err = errorsOf(state);
+  const room = MAX_PHOTOS - initial.photoUrls.length;
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form action={action} className="flex flex-col gap-5">
       <FormMessage state={state} />
-      <Field label="Présentation" name="description" error={err.description} hint="Mission, actions, territoire. Affichée sur votre fiche publique.">
-        <textarea id="description" name="description" rows={6} defaultValue={initial.description} className={inputClass} required />
+      <input type="hidden" name="logoUrl" value={initial.logoUrl} />
+      <input type="hidden" name="coverImageUrl" value={initial.coverImageUrl} />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <ImageInput name="logo" label="Logo" maxSide={600} current={initial.logoUrl ? [initial.logoUrl] : []} hint="Image carrée de préférence." />
+        <ImageInput name="cover" label="Photo de couverture" current={initial.coverImageUrl ? [initial.coverImageUrl] : []} hint="Une photo de vos actions, en largeur." />
+      </div>
+      <Field label="Présentation" name="description" error={err.description} hint="Quelques phrases : votre mission, vos actions, votre territoire.">
+        <textarea id="description" name="description" rows={5} defaultValue={initial.description} className={inputClass} required />
       </Field>
+      <Field label="Vidéo de présentation (facultatif)" name="videoUrl" error={err.videoUrl} hint="Collez un lien YouTube ou Vimeo.">
+        <input id="videoUrl" name="videoUrl" defaultValue={initial.videoUrl} className={inputClass} placeholder="https://youtu.be/…" />
+      </Field>
+      <div className="flex flex-col gap-2">
+        {initial.photoUrls.length > 0 && (
+          <>
+            <p className="text-sm font-semibold">Vos photos</p>
+            <div className="flex flex-wrap gap-3">
+              {initial.photoUrls.map((u) => (
+                <label key={u} className="flex flex-col items-center gap-1 text-xs text-ink-500">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- photo envoyée par l’association */}
+                  <img src={u} alt="" className="h-20 w-20 rounded-xl object-cover" />
+                  <span><input type="checkbox" name="removePhoto" value={u} className="mr-1 accent-danger-700" />Retirer</span>
+                </label>
+              ))}
+            </div>
+          </>
+        )}
+        {room > 0 && (
+          <ImageInput name="photos" label={initial.photoUrls.length ? "Ajouter des photos" : "Photos (facultatif)"} multiple max={room}
+            hint={`Jusqu’à ${MAX_PHOTOS} photos sur votre fiche.`} />
+        )}
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Site internet" name="website" error={err.website}>
           <input id="website" name="website" defaultValue={initial.website} className={inputClass} placeholder="https://…" />
         </Field>
         <Field label="Email de contact public" name="contactEmail" error={err.contactEmail}>
           <input id="contactEmail" name="contactEmail" type="email" defaultValue={initial.contactEmail} className={inputClass} />
-        </Field>
-        <Field label="Logo (adresse de l’image)" name="logoUrl" error={err.logoUrl} hint="Image carrée, adresse https://">
-          <input id="logoUrl" name="logoUrl" defaultValue={initial.logoUrl} className={inputClass} placeholder="https://…/logo.png" />
-        </Field>
-        <Field label="Photo de couverture" name="coverImageUrl" error={err.coverImageUrl} hint="Photo de vos actions, format paysage.">
-          <input id="coverImageUrl" name="coverImageUrl" defaultValue={initial.coverImageUrl} className={inputClass} placeholder="https://…/photo.jpg" />
         </Field>
       </div>
       <div><Button type="submit" disabled={pending}>{pending ? "Enregistrement…" : "Enregistrer la fiche"}</Button></div>

@@ -19,7 +19,7 @@ const schema = z.object({
 export async function becomeProfessional(_prev: ProState, form: FormData): Promise<ProState> {
   const user = await getSessionUser();
   if (!user) return { status: "error", message: "Connectez-vous d’abord." };
-  if (await getProfessionalByUser(user.id)) redirect("/pro");
+  if (await getProfessionalByUser(user.id)) redirect("/bienvenue/pro");
   const parsed = schema.safeParse({
     kind: form.get("kind"), publicName: form.get("publicName") ?? "",
     legalName: form.get("legalName") ?? "", siret: form.get("siret") ?? "",
@@ -33,5 +33,5 @@ export async function becomeProfessional(_prev: ProState, form: FormData): Promi
     console.error("[devenir pro]", error.code, error.message);
     return { status: "error", message: "Le profil n’a pas pu être créé. Réessayez dans un instant." };
   }
-  redirect("/pro/liens/nouveau");
+  redirect("/bienvenue/pro");
 }
