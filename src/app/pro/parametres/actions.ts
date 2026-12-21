@@ -20,12 +20,16 @@ export async function updateProfile(_prev: SettingsState, form: FormData): Promi
   });
   if (!parsed.success) return { status: "error", message: "Certains champs sont à corriger.", fields: fieldErrors(parsed.error.issues) };
   const d = parsed.data;
+  // Champs absents du formulaire (carte masquée) : on ne touche pas à l'adresse déjà enregistrée.
+  const withShop = form.has("shopCity");
   // Sans ville ni code postal, la boutique n'apparaît pas sur la carte.
-  const coords = await geocodeAddress({ line1: d.shopAddressLine1, postalCode: d.shopPostalCode, city: d.shopCity });
+  const coords = !withShop ? null : await geocodeAddress({ line1: d.shopAddressLine1, postalCode: d.shopPostalCode, city: d.shopCity });
   const { error } = await createSupabaseAdminClient().from("professional_profiles").update({
     public_name: d.publicName, legal_name: d.legalName || null, siret: d.siret || null,
-    shop_address_line1: d.shopAddressLine1 || null, shop_postal_code: d.shopPostalCode || null, shop_city: d.shopCity || null,
-    latitude: coords?.latitude ?? null, longitude: coords?.longitude ?? null,
+    ...(withShop ? {
+      shop_address_line1: d.shopAddressLine1 || null, shop_postal_code: d.shopPostalCode || null, shop_city: d.shopCity || null,
+      latitude: coords?.latitude ?? null, longitude: coords?.longitude ?? null,
+    } : {}),
     updated_at: new Date().toISOString(),
   }).eq("id", pro.id);
   if (error) {
@@ -33,7 +37,7 @@ export async function updateProfile(_prev: SettingsState, form: FormData): Promi
     return { status: "error", message: `Enregistrement impossible (erreur ${error.code}). Réessayez dans un instant.` };
   }
   refresh();
-  const where = d.shopCity || d.shopPostalCode;
+  const where = withShop && (d.shopCity || d.shopPostalCode);
   return {
     status: "done",
     message: !where ? "Profil enregistré." : coords ? "Profil enregistré. Votre boutique apparaît sur la carte."

@@ -2,6 +2,7 @@
 import { useActionState } from "react";
 import { Field, FormMessage, inputClass } from "@/components/forms/Field";
 import { Button } from "@/components/ui/Button";
+import { SHOW_HOME_MAP } from "@/config/accueil-sections";
 import { updateProfile, type SettingsState } from "./actions";
 
 export function ProfileForm({ defaults }: { defaults: { publicName: string; legalName: string; siret: string; shopAddressLine1: string; shopPostalCode: string; shopCity: string } }) {
@@ -21,7 +22,7 @@ export function ProfileForm({ defaults }: { defaults: { publicName: string; lega
           <input id="siret" name="siret" inputMode="numeric" defaultValue={defaults.siret} className={inputClass} />
         </Field>
       </div>
-      <fieldset className="flex flex-col gap-3 rounded-2xl bg-surface p-4">
+      {SHOW_HOME_MAP && <fieldset className="flex flex-col gap-3 rounded-2xl bg-surface p-4">
         <legend className="px-1 text-sm font-semibold">Apparaître sur la carte (facultatif)</legend>
         <p className="text-sm text-ink-500">
           Indiquez l’adresse de votre boutique ou de votre atelier : elle sera affichée sur la carte publique des partenaires.
@@ -38,7 +39,7 @@ export function ProfileForm({ defaults }: { defaults: { publicName: string; lega
             <input id="shopCity" name="shopCity" defaultValue={defaults.shopCity} autoComplete="address-level2" className={inputClass} />
           </Field>
         </div>
-      </fieldset>
+      </fieldset>}
       <div><Button type="submit" disabled={pending}>{pending ? "Enregistrement…" : "Enregistrer"}</Button></div>
     </form>
   );
