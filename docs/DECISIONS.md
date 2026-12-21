@@ -132,6 +132,11 @@ Format : date — décision — statut. Les plus récentes en haut.
 - La part reversée par le vendeur (**mécénat d'entreprise**) ne génère aucun reçu ici. Point signalé dans `docs/JURIDIQUE-A-VALIDER.md` (section 2 bis), avec l'analyse du modèle Microdon (don facultatif, ligne séparée, sans TVA, reversé en entier, donateur identifié, mandat).
 - **Statut : provisoire, à faire valider par un avocat** avant toute ouverture au public.
 
+## Causes des associations (21 déc. 2026)
+- Les anciennes « rubriques » deviennent des **causes**, reprises du site All One Art d'Arthur : Droits de l'Homme, Justice animale, Agriculture & Environnement, Santé, Éducation, Solidarité internationale, Culture.
+- Une association choisit sa cause à l'inscription ; la page Associations se filtre par cause (`/associations?cause=…`, l'ancien `?rubrique=` marche encore). Une icône par cause.
+- Reclassement des anciennes rubriques : Protection de l'enfance → Droits de l'Homme ; Protection animale → Justice animale ; Environnement → Agriculture & Environnement ; Mer et migrants → Solidarité internationale ; Jeunesse → Éducation ; Sport → Culture.
+
 ## Points encore ouverts
 - Encore ouverts, sans urgence : Tap to Pay (SumUp ou Stripe), cadre juridique des reçus fiscaux et reversements.
 

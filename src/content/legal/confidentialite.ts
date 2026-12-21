@@ -22,7 +22,7 @@ export const confidentialite: LegalDocument = {
       items: [
         "Compte : adresse email, mot de passe (enregistré sous forme chiffrée, jamais lisible), rôles (client, professionnel, membre d'association, administrateur), dates de connexion.",
         "Professionnels : nom ou nom d'artiste, activité, informations de la page publique, produits et liens de paiement, réglages de reversement.",
-        "Associations : nom, objet, rubrique, coordonnées, justificatifs fournis pour la validation, identité des personnes qui gèrent le compte.",
+        "Associations : nom, objet, cause, coordonnées, justificatifs fournis pour la validation, identité des personnes qui gèrent le compte.",
         "Paiements : montants, répartition, association choisie, date, identifiants techniques Stripe. Nous ne voyons ni ne stockons jamais votre numéro de carte, votre IBAN ni votre pièce d'identité : ils sont traités directement par Stripe.",
         "Journal d'audit : trace des actions sensibles (changement de réglages, validation d'une association) pour la sécurité et la preuve.",
         "Données techniques : journaux de connexion de l'hébergeur (adresse IP, navigateur), conservés pour la sécurité.",

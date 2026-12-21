@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { OrganizationCard } from "@/components/organizations/OrganizationCard";
 import { ButtonLink } from "@/components/ui/Button";
 import { APP_NAME } from "@/config/app";
+import { causeIcon } from "@/lib/organizations/causes";
 import { parseLibraryQuery, SORTS, type LibraryQuery } from "@/lib/organizations/library";
 import { listCategories, listPublicOrganizations } from "@/lib/organizations/queries";
 
@@ -13,7 +14,7 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 function hrefWith(query: LibraryQuery, patch: Partial<LibraryQuery>) {
   const q = { ...query, ...patch };
   const p = new URLSearchParams();
-  if (q.category) p.set("rubrique", q.category);
+  if (q.category) p.set("cause", q.category);
   if (q.search) p.set("q", q.search);
   if (q.sort !== "transparence") p.set("tri", q.sort);
   const s = p.toString();
@@ -27,8 +28,8 @@ async function Library({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <>
-      <nav aria-label="Rubriques" className="flex flex-wrap gap-2">
-        {[{ slug: null as string | null, name: "Toutes" }, ...categories].map((c) => {
+      <nav aria-label="Causes" className="flex flex-wrap gap-2">
+        {[{ slug: null as string | null, name: "Toutes les causes" }, ...categories].map((c) => {
           const active = query.category === c.slug;
           return (
             <Link key={c.slug ?? "all"} href={hrefWith(query, { category: c.slug })}
@@ -36,6 +37,7 @@ async function Library({ searchParams }: { searchParams: SearchParams }) {
               className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ring-1 ring-inset transition ${
                 active ? "bg-brand-600 text-white ring-brand-600" : "bg-white text-ink-700 ring-brand-100 hover:bg-brand-50"
               }`}>
+              {c.slug && <span aria-hidden="true" className="mr-1.5">{causeIcon(c.slug)}</span>}
               {c.name}
             </Link>
           );
@@ -43,7 +45,7 @@ async function Library({ searchParams }: { searchParams: SearchParams }) {
       </nav>
 
       <form action="/associations" className="flex flex-col gap-2 sm:flex-row">
-        {query.category && <input type="hidden" name="rubrique" value={query.category} />}
+        {query.category && <input type="hidden" name="cause" value={query.category} />}
         <input type="search" name="q" defaultValue={query.search} placeholder="Rechercher une association par son nom"
           aria-label="Rechercher une association"
           className="flex-1 rounded-xl border border-brand-100 bg-white px-4 py-2.5 text-sm outline-none focus:border-brand-400" />
@@ -58,7 +60,7 @@ async function Library({ searchParams }: { searchParams: SearchParams }) {
 
       {orgs.length === 0 ? (
         <p className="rounded-[var(--radius-card)] bg-surface p-8 text-center text-ink-500">
-          Aucune association ne correspond à cette recherche.
+          Aucune association pour cette cause ou cette recherche pour le moment.
         </p>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

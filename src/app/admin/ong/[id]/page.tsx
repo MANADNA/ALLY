@@ -48,7 +48,7 @@ async function Details({ params }: { params: Promise<{ id: string }> }) {
           <Row label="RNA" value={org.rna} />
           <Row label="Site" value={org.website && <a className="text-brand-600 underline" href={org.website} target="_blank" rel="noopener noreferrer">{org.website}</a>} />
           <Row label="Contact" value={org.contact_email} />
-          <Row label="Rubriques" value={cats} />
+          <Row label="Causes" value={cats} />
           <Row label="Se déclare habilitée" value={org.claims_tax_receipts ? "Oui (justificatif à vérifier)" : "Non"} />
           <Row label="Justificatif fiscal" value={org.tax_receipt_proof_path} />
           <Row label="Dernière note" value={org.review_note} />

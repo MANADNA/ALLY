@@ -12,6 +12,10 @@ describe("parseLibraryQuery", () => {
       sort: "nom",
     });
   });
+  it("lit ?cause= (et l'ancien ?rubrique=)", () => {
+    expect(parseLibraryQuery({ cause: "culture" }).category).toBe("culture");
+    expect(parseLibraryQuery({ rubrique: "sante" }).category).toBe("sante");
+  });
   it("ignore les valeurs invalides", () => {
     expect(parseLibraryQuery({ rubrique: "'; drop table", tri: "pirate" })).toEqual({
       category: null,

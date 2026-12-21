@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { causeIcon } from "@/lib/organizations/causes";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { OrganizationBadges, TransparencyMeter } from "@/components/organizations/OrganizationBadges";
@@ -46,9 +47,9 @@ async function OrganizationDetails({ params }: { params: Promise<{ slug: string 
           <h1 className="text-3xl font-extrabold tracking-tight">{org.name}</h1>
           <div className="flex flex-wrap gap-2 text-sm">
             {names.map((c) => (
-              <Link key={c.id} href={`/associations?rubrique=${c.slug}`}
+              <Link key={c.id} href={`/associations?cause=${c.slug}`}
                 className="rounded-full bg-brand-50 px-3 py-1 font-semibold text-brand-700 hover:bg-brand-100">
-                {c.name}
+                <span aria-hidden="true">{causeIcon(c.slug)}</span> {c.name}
               </Link>
             ))}
           </div>

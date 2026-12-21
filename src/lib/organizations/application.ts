@@ -25,7 +25,7 @@ export const organizationApplicationSchema = z
     city: z.string().trim().min(2, "Indiquez la ville").max(100),
     description: z.string().trim().min(30, "Présentez l’association en quelques phrases (30 caractères minimum)").max(2000),
     contactEmail: z.email("Email de contact invalide"),
-    categoryId: z.coerce.number({ message: "Choisissez une rubrique" }).int().positive("Choisissez une rubrique"),
+    categoryId: z.coerce.number({ message: "Choisissez une cause" }).int().positive("Choisissez une cause"),
     website: z
       .string()
       .trim()

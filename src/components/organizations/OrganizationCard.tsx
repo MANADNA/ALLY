@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import type { Category, OrganizationSummary } from "@/lib/organizations/queries";
+import { causeIcon } from "@/lib/organizations/causes";
 import { OrganizationBadges, TransparencyMeter } from "./OrganizationBadges";
 
 export function OrganizationAvatar({ org, size = 48 }: { org: Pick<OrganizationSummary, "name" | "logo_url">; size?: number }) {
@@ -19,7 +20,7 @@ export function OrganizationAvatar({ org, size = 48 }: { org: Pick<OrganizationS
 
 export function OrganizationCard({ org, categories }: { org: OrganizationSummary; categories: Category[] }) {
   const primary = org.categories.find((c) => c.is_primary) ?? org.categories[0];
-  const primaryName = categories.find((c) => c.id === primary?.category_id)?.name;
+  const cause = categories.find((c) => c.id === primary?.category_id);
   return (
     <Link href={`/associations/${org.slug}`} className="group block">
       <Card className="flex h-full flex-col gap-3 transition group-hover:-translate-y-0.5 group-hover:border-brand-300">
@@ -27,7 +28,11 @@ export function OrganizationCard({ org, categories }: { org: OrganizationSummary
           <OrganizationAvatar org={org} />
           <div className="min-w-0">
             <h3 className="font-bold leading-tight text-ink-900">{org.name}</h3>
-            {primaryName && <p className="text-xs font-medium text-brand-600">{primaryName}</p>}
+            {cause && (
+              <p className="text-xs font-medium text-brand-600">
+                <span aria-hidden="true">{causeIcon(cause.slug)}</span> {cause.name}
+              </p>
+            )}
           </div>
         </div>
         {org.description && <p className="line-clamp-3 text-sm text-ink-500">{org.description}</p>}

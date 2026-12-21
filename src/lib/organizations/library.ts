@@ -1,4 +1,4 @@
-/** Paramètres de la bibliothèque publique, lus depuis l'adresse (?rubrique=…&q=…&tri=…). */
+/** Paramètres de la bibliothèque publique, lus depuis l'adresse (?cause=…&q=…&tri=…). L'ancien ?rubrique= reste accepté. */
 export const SORTS = { transparence: "Transparence", nom: "Nom", recentes: "Plus récentes" } as const;
 export type LibrarySort = keyof typeof SORTS;
 
@@ -13,7 +13,7 @@ function first(v: string | string[] | undefined): string | undefined {
 }
 
 export function parseLibraryQuery(params: Record<string, string | string[] | undefined>): LibraryQuery {
-  const category = first(params.rubrique)?.trim().toLowerCase() || null;
+  const category = (first(params.cause) ?? first(params.rubrique))?.trim().toLowerCase() || null;
   const search = (first(params.q) ?? "").trim().slice(0, 80);
   const tri = first(params.tri);
   const sort: LibrarySort = tri && tri in SORTS ? (tri as LibrarySort) : "transparence";

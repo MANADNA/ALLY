@@ -1,4 +1,5 @@
 "use client";
+import { causeIcon } from "@/lib/organizations/causes";
 import { useActionState } from "react";
 import { Field, FormMessage, inputClass } from "@/components/forms/Field";
 import { ImageInput } from "@/components/forms/ImageInput";
@@ -33,10 +34,10 @@ export function ApplicationForm({ categories, defaultEmail }: { categories: Cate
         </Field>
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="Rubrique" name="categoryId" error={err.categoryId}>
+        <Field label="Cause défendue" name="categoryId" error={err.categoryId}>
           <select id="categoryId" name="categoryId" required className={inputClass} defaultValue="">
             <option value="" disabled>Choisir…</option>
-            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            {categories.map((c) => <option key={c.id} value={c.id}>{causeIcon(c.slug)} {c.name}</option>)}
           </select>
         </Field>
         <Field label="Email de contact" name="contactEmail" error={err.contactEmail}>
