@@ -4,6 +4,7 @@ import { OrganizationBadges } from "@/components/organizations/OrganizationBadge
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { listOrganizationsForReview } from "@/lib/organizations/queries";
+import { listPendingTaxRequests } from "@/lib/tax-receipts/queries";
 import { ORGANIZATION_STATUSES, STATUS_LABELS, type OrganizationStatus } from "@/lib/organizations/status";
 
 const TONES: Record<OrganizationStatus, "warning" | "brand" | "success" | "danger" | "neutral"> = {
@@ -11,9 +12,26 @@ const TONES: Record<OrganizationStatus, "warning" | "brand" | "success" | "dange
 };
 
 async function Queue() {
-  const orgs = await listOrganizationsForReview();
+  const [orgs, taxRequests] = await Promise.all([listOrganizationsForReview(), listPendingTaxRequests()]);
   return (
     <div className="flex flex-col gap-8">
+      {taxRequests.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="flex items-center gap-2 text-lg font-bold">Reçus fiscaux à vérifier <Badge tone="warning">{taxRequests.length}</Badge></h2>
+          <ul className="flex flex-col gap-2">
+            {taxRequests.map((o) => (
+              <li key={o.id}>
+                <Link href={`/admin/ong/${o.id}`}>
+                  <Card className="p-4 hover:border-brand-300">
+                    <p className="font-bold">{o.name}</p>
+                    <p className="text-xs text-ink-500">Mandat donné le {new Date(o.tax_receipt_mandate_at).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}</p>
+                  </Card>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {ORGANIZATION_STATUSES.map((status) => {
         const list = orgs.filter((o) => o.status === status);
         return (

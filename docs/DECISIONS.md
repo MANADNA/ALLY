@@ -122,6 +122,16 @@ Format : date — décision — statut. Les plus récentes en haut.
 - Les dons reçus avant l'activation restent en attente et partent automatiquement dès l'activation (page d'activation, page Paiements et relance quotidienne).
 - Logo, couverture et photos sont **envoyés** (plus d'adresse d'image à coller), réduits dans le navigateur, stockés dans l'espace public `medias` de Supabase. 6 photos au maximum.
 
+## 21 déc. 2026 : QR code, attestation de reversement et reçus fiscaux (à faire valider par un avocat)
+- Espace association : nouveau menu **Documents** (QR code, attestation, reçus fiscaux) et bouton « Télécharger mon QR code » sur l'accueil.
+- **QR code** : il ouvre la fiche publique de l'association (il n'existe pas de page de don direct). Affiche A5 à imprimer ou enregistrer en PDF, image PNG haute définition, affiche SVG pour un imprimeur. Disponible après validation.
+- **Attestation de reversement** (PDF) : total reçu sur une période (cette année, mois dernier, année dernière ou dates libres), part des vendeurs et dons libres des clients, détail par artiste ou commerçant. Donateurs anonymes. Ce n'est pas un reçu fiscal.
+- **Reçus fiscaux automatiques** : seulement pour le **don libre** du client à une association habilitée. Le reçu est émis **au nom de l'association** ; Natisse agit comme mandataire. Activation : une case à cocher (habilitation art. 200 CGI + mandat), qualité, objet, signataire, justificatif facultatif ; puis **validation par l'équipe**. Le donateur demande son reçu depuis son espace (nom et adresse demandés seulement à ce moment, avec son accord pour les transmettre à l'association) et le télécharge en PDF. Pas d'envoi par e-mail tant que Resend n'est pas configuré.
+- Le reçu reprend les mentions du Cerfa 11580, porte un numéro continu par association et par année, et ne se modifie jamais (annulation motivée seulement).
+- Paiements remboursés en totalité ou contestés : pas de reçu.
+- La part reversée par le vendeur (**mécénat d'entreprise**) ne génère aucun reçu ici. Point signalé dans `docs/JURIDIQUE-A-VALIDER.md` (section 2 bis), avec l'analyse du modèle Microdon (don facultatif, ligne séparée, sans TVA, reversé en entier, donateur identifié, mandat).
+- **Statut : provisoire, à faire valider par un avocat** avant toute ouverture au public.
+
 ## Points encore ouverts
 - Encore ouverts, sans urgence : Tap to Pay (SumUp ou Stripe), cadre juridique des reçus fiscaux et reversements.
 

@@ -55,7 +55,8 @@ async function Receipt({ params }: { params: Promise<{ id: string }> }) {
         </div>
         <p className="text-sm text-ink-700">
           {eligible > 0
-            ? <>Votre don libre de <b>{formatCents(eligible)}</b> peut ouvrir droit à un reçu fiscal : l’association {c.organizationName} est habilitée à en délivrer. Demandez-le-lui en indiquant la référence ci-dessus.</>
+            ? <>Votre don libre de <b>{formatCents(eligible)}</b> peut ouvrir droit à un reçu fiscal : l’association {c.organizationName} est habilitée à en délivrer.
+              {" "}<Link href={`/mon-espace/recus-fiscaux/${c.id}`} className="font-semibold text-brand-600 underline print:no-underline">Obtenir mon reçu fiscal</Link>. Ce justificatif-ci n’est pas un reçu fiscal.</>
             : <>Ce document n’est pas un reçu fiscal. Seuls les dons libres à une association habilitée peuvent en ouvrir le droit.</>}
         </p>
       </Card>

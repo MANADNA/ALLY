@@ -253,4 +253,43 @@ select expect_failure($$ insert into organization_posts (organization_id, kind, 
   'publication écrite par un visiteur');
 reset role;
 
+
+-- Reçus fiscaux : mandat + validation obligatoires, numérotation continue, reçu figé
+select expect_failure($$ select issue_tax_receipt('30000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001',
+  'Jean Exemple', '1 rue Fictive', '97110', 'Pointe-à-Pitre', 'France', null) $$, 'reçu sans mandat de l''association');
+update organizations set tax_receipt_mandate_at = now(), tax_receipt_org_kind = 'interet_general', tax_receipt_object = 'Aide aux malades',
+  tax_receipt_signatory_name = 'Marie Fictive', tax_receipt_signatory_title = 'Présidente',
+  address_line1 = '2 rue des Tests', postal_code = '97110', city = 'Pointe-à-Pitre'
+  where slug = 'exemple-sante';
+do $$
+declare v1 uuid; v2 uuid;
+begin
+  v1 := issue_tax_receipt('30000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001',
+    'Jean Exemple', '1 rue Fictive', '97110', 'Pointe-à-Pitre', '', 'jean@exemple.test');
+  v2 := issue_tax_receipt('30000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001',
+    'Autre Nom', '1 rue Fictive', '97110', 'Pointe-à-Pitre', '', null);
+  assert v1 = v2, 'un seul reçu par paiement';
+  assert (select amount_cents from tax_receipts where id = v1) = 500, 'le reçu porte seulement le don libre';
+  assert (select receipt_number from tax_receipts where id = v1) like '%-00001', 'numérotation continue';
+  assert (select donor_name from tax_receipts where id = v1) = 'Jean Exemple', 'nom du premier envoi conservé';
+  assert (select count(*) from audit_log where action = 'tax_receipt.issue') = 1, 'émission tracée';
+end $$;
+select expect_failure($$ update tax_receipts set amount_cents = 1 $$, 'modification d''un reçu émis');
+select expect_failure($$ delete from tax_receipts $$, 'suppression d''un reçu émis');
+select expect_failure($$ update tax_receipts set cancelled_at = now() $$, 'annulation sans motif');
+set role authenticated;
+select set_config('request.jwt.sub', '00000000-0000-0000-0000-000000000001', false);
+do $$ begin
+  assert (select count(*) from tax_receipts) = 1, 'le donateur voit son reçu';
+end $$;
+select expect_failure($$ select issue_tax_receipt('30000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001',
+  'X', 'Y', '1', 'Z', '', null) $$, 'émission directe par un utilisateur');
+select set_config('request.jwt.sub', '00000000-0000-0000-0000-000000000099', false);
+do $$ begin
+  assert (select count(*) from tax_receipts) = 0, 'reçu invisible pour un autre compte';
+end $$;
+reset role;
+update tax_receipts set cancelled_at = now(), cancel_reason = 'Test';
+select expect_failure($$ update tax_receipts set cancel_reason = 'Autre' $$, 'seconde modification après annulation');
+
 \echo 'TOUS LES TESTS DU SCHÉMA SONT PASSÉS'

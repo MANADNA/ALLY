@@ -64,3 +64,25 @@ export async function reviewOrganization(_prev: ReviewState, form: FormData): Pr
   }
   return { status: "done", message: "Décision enregistrée et tracée dans le journal d’audit." };
 }
+
+export type TaxReviewState = { status: "idle" } | { status: "error"; message: string } | { status: "done"; message: string };
+
+/** Décision de l'équipe sur la demande de reçus fiscaux d'une association (tracée). */
+export async function reviewTaxReceipts(_prev: TaxReviewState, form: FormData): Promise<TaxReviewState> {
+  const admin = await requireRole("admin");
+  const orgId = String(form.get("orgId") ?? "");
+  const approve = form.get("decision") === "approve";
+  const proof = String(form.get("proof") ?? "").trim().slice(0, 300);
+  const note = String(form.get("note") ?? "").trim().slice(0, 2000);
+  if (approve && !proof) return { status: "error", message: "Indiquez le justificatif vérifié (document envoyé ou référence du rescrit)." };
+  if (!approve && !note) return { status: "error", message: "Ajoutez une note : elle explique le refus à l’association." };
+  const { error } = await createSupabaseAdminClient().rpc("review_tax_receipts", {
+    p_org: orgId, p_actor: admin.id, p_approve: approve, p_proof: proof, p_note: note,
+  });
+  if (error) {
+    console.error("[reçus fiscaux] validation :", error.code, error.message);
+    return { status: "error", message: `Décision refusée par la base : ${error.message}` };
+  }
+  refresh();
+  return { status: "done", message: approve ? "Reçus fiscaux activés pour cette association." : "Refus enregistré." };
+}
