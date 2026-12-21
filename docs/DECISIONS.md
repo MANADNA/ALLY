@@ -149,6 +149,9 @@ Format : date — décision — statut. Les plus récentes en haut.
 - Commerçants et artistes : **seulement s'ils le souhaitent**, en saisissant l'adresse de leur boutique dans Paramètres (champ facultatif). Rien n'est ajouté à l'inscription, pour garder peu de clics.
 - Fond de carte : OpenStreetMap avec Leaflet, gratuit (Mapbox, utilisé par le premier site, est payant). Si le trafic devient important, il faudra passer à un fournisseur de fonds de carte (règles d'usage d'OpenStreetMap).
 
+## Logo provisoire (21 déc. 2026)
+- Logo d'Arthur (deux mains, bleu marine) en attendant le logo définitif : en-tête, icône d'onglet, affiches et QR codes. Le nom à côté reste tiré de `APP_NAME`. Fichiers : `public/logo-main.png`, `src/app/icon.png`, `src/lib/brand/logo-data.ts`.
+
 ## Points encore ouverts
 - Encore ouverts, sans urgence : Tap to Pay (SumUp ou Stripe), cadre juridique des reçus fiscaux et reversements.
 
