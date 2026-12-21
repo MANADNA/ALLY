@@ -2,13 +2,11 @@ import { Suspense } from "react";
 import { RoleGate } from "@/components/RoleGate";
 import { DashboardShell, type NavItem } from "@/components/layout/DashboardShell";
 
-// Menu des visuels validés : Accueil, Mes contributions, Mes artistes, Associations, Impact, Paramètres.
+// Menu réduit au strict nécessaire (simplicité voulue, voir DECISIONS).
+// Les pages Mes artistes, Associations et Impact existent toujours (liens directs) mais quittent le menu.
 const NAV: NavItem[] = [
   { href: "/mon-espace", label: "Accueil", icon: "home" },
-  { href: "/mon-espace/contributions", label: "Mes contributions", icon: "bag" },
-  { href: "/mon-espace/artistes", label: "Mes artistes", icon: "palette" },
-  { href: "/mon-espace/associations", label: "Associations", icon: "heart" },
-  { href: "/mon-espace/impact", label: "Impact", icon: "star" },
+  { href: "/mon-espace/contributions", label: "Mes achats et justificatifs", icon: "bag" },
   { href: "/mon-espace/parametres", label: "Paramètres", icon: "settings" },
 ];
 

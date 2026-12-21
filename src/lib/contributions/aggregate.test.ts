@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  centsToCsvAmount, computeTotals, groupContributions, mergeContributions, monthlySeries, receiptEligibleCents, toCsv,
+  centsToCsvAmount, computeTotals, groupContributions, mergeContributions, monthlySeries, receiptEligibleCents, toCsv, weeklySeries,
   type Contribution,
 } from "./aggregate";
 
@@ -56,13 +56,33 @@ describe("monthlySeries", () => {
     ];
     const s = monthlySeries(list, 3, new Date("2026-12-20T07:00:00Z"));
     expect(s).toEqual([
-      { month: "2026-10", label: "oct.", cents: 1_500 },
-      { month: "2026-11", label: "nov.", cents: 0 },
-      { month: "2026-12", label: "déc.", cents: 3_000 },
+      { key: "2026-10", label: "oct.", cents: 1_500 },
+      { key: "2026-11", label: "nov.", cents: 0 },
+      { key: "2026-12", label: "déc.", cents: 3_000 },
     ]);
   });
   it("traverse le changement d'année", () => {
-    expect(monthlySeries([], 2, new Date("2027-01-05T12:00:00Z")).map((p) => p.month)).toEqual(["2026-12", "2027-01"]);
+    expect(monthlySeries([], 2, new Date("2027-01-05T12:00:00Z")).map((p) => p.key)).toEqual(["2026-12", "2027-01"]);
+  });
+});
+
+describe("weeklySeries", () => {
+  it("regroupe par semaine du lundi au dimanche, heure de Paris", () => {
+    const list = [
+      c({ id: "a", createdAt: "2026-12-21T10:00:00Z" }), // lundi 21 décembre
+      c({ id: "b", createdAt: "2026-12-20T23:30:00Z" }), // dimanche 20 à 23 h 30 UTC = lundi 21 à Paris
+      c({ id: "d", createdAt: "2026-12-20T22:30:00Z" }), // dimanche 20 à 23 h 30 à Paris
+      c({ id: "e", createdAt: "2026-11-01T10:00:00Z" }), // hors période
+    ];
+    const s = weeklySeries(list, 3, new Date("2026-12-23T12:00:00Z"));
+    expect(s).toEqual([
+      { key: "2026-12-07", label: "7 déc.", cents: 0 },
+      { key: "2026-12-14", label: "14 déc.", cents: 1_500 },
+      { key: "2026-12-21", label: "21 déc.", cents: 3_000 },
+    ]);
+  });
+  it("traverse le changement d'année", () => {
+    expect(weeklySeries([], 2, new Date("2027-01-03T12:00:00Z")).map((p) => p.key)).toEqual(["2026-12-21", "2026-12-28"]);
   });
 });
 
