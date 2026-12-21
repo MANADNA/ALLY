@@ -142,6 +142,12 @@ Format : date — décision — statut. Les plus récentes en haut.
 - Pas repris (modèle différent) : enchères, chat, livraison, classement des artistes, sponsors. Compteurs d'impact : seulement quand il y aura de vrais chiffres.
 - À venir : carte des associations et des commerces partenaires en deux couleurs.
 
+## Carte des partenaires (21 déc. 2026)
+- Sur l'accueil, une carte « Près de chez vous » : **associations en bleu**, **commerces et artistes en orange**. Centrée sur la Guadeloupe quand elle est vide, sinon sur les points.
+- Associations : position calculée depuis l'adresse donnée à l'inscription (service public gratuit de l'IGN, sans clé). Les associations déjà inscrites sont rattrapées automatiquement.
+- Commerçants et artistes : **seulement s'ils le souhaitent**, en saisissant l'adresse de leur boutique dans Paramètres (champ facultatif). Rien n'est ajouté à l'inscription, pour garder peu de clics.
+- Fond de carte : OpenStreetMap avec Leaflet, gratuit (Mapbox, utilisé par le premier site, est payant). Si le trafic devient important, il faudra passer à un fournisseur de fonds de carte (règles d'usage d'OpenStreetMap).
+
 ## Points encore ouverts
 - Encore ouverts, sans urgence : Tap to Pay (SumUp ou Stripe), cadre juridique des reçus fiscaux et reversements.
 

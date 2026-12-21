@@ -1,4 +1,5 @@
 "use server";
+import { geocodeAddress } from "@/lib/geo/geocode";
 import { redirect } from "next/navigation";
 import { fieldErrors } from "@/components/forms/Field";
 import { getSessionUser } from "@/lib/auth/session";
@@ -48,8 +49,10 @@ export async function submitApplication(_prev: ApplicationState, form: FormData)
     console.error("[inscription ONG]", error?.code, error?.message);
     return { status: "error", message: "La demande n’a pas pu être enregistrée. Réessayez dans un instant." };
   }
+  const coords = await geocodeAddress({ line1: d.addressLine1, postalCode: d.postalCode, city: d.city });
   const { error: extraError } = await db.from("organizations").update({
     address_line1: d.addressLine1, postal_code: d.postalCode, city: d.city,
+    ...(coords ?? {}),
     logo_url: logoUrl, video_url: d.videoUrl, photo_urls: urls,
   }).eq("id", orgId);
   // La demande est bien enregistrée : un complément manquant se corrige ensuite dans la fiche.

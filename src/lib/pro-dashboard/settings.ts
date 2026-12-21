@@ -7,6 +7,10 @@ export const profileSchema = z.object({
   legalName: z.string().trim().max(120, "120 caractères au maximum"),
   siret: z.string().trim().transform((v) => v.replace(/\s/g, ""))
     .refine((v) => v === "" || /^\d{14}$/.test(v), "Le SIRET compte 14 chiffres"),
+  shopAddressLine1: z.string().trim().max(120, "120 caractères au maximum").default(""),
+  shopPostalCode: z.string().trim().max(10, "10 caractères au maximum")
+    .refine((v) => v === "" || /^[0-9A-Za-z -]{3,10}$/.test(v), "Code postal invalide").default(""),
+  shopCity: z.string().trim().max(80, "80 caractères au maximum").default(""),
 });
 
 /** Engagement par défaut : pré-rempli à chaque nouveau lien de paiement. */

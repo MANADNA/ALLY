@@ -23,6 +23,10 @@ export interface ProfessionalProfile {
   stripe_details_submitted: boolean;
   stripe_payouts_enabled: boolean;
   stripe_transfers_active: boolean;
+  /** Adresse de la boutique, facultative : seulement pour apparaître sur la carte. Absentes avant la migration « carte ». */
+  shop_address_line1?: string | null;
+  shop_postal_code?: string | null;
+  shop_city?: string | null;
 }
 
 export interface EncashmentRow {

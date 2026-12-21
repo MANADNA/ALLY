@@ -29,7 +29,8 @@ async function Settings() {
           <Badge tone={v.tone}>{v.label}</Badge>
         </div>
         <p className="text-sm text-ink-500">{pro.kind === "artist" ? "Artiste / créateur" : "Commerçant"}</p>
-        <ProfileForm defaults={{ publicName: pro.public_name, legalName: pro.legal_name ?? "", siret: pro.siret ?? "" }} />
+        <ProfileForm defaults={{ publicName: pro.public_name, legalName: pro.legal_name ?? "", siret: pro.siret ?? "",
+          shopAddressLine1: pro.shop_address_line1 ?? "", shopPostalCode: pro.shop_postal_code ?? "", shopCity: pro.shop_city ?? "" }} />
       </Card>
       <div className="flex flex-col gap-4">
         <Card className="flex flex-col gap-3">
